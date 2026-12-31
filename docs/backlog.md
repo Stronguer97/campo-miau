@@ -122,10 +122,11 @@ No se empieza una etapa sin cerrar la anterior. Las cuatro primeras forman la pr
   - **El buzón** trae un sobre al día, y se guardan hasta tres. Al sembrarlo sale una cosa distinta en cada planta.
   - **La furgoneta** paga cada día la mitad más por un producto.
 
+- **La feria (hecha).** De viernes a domingo hay una carpa junto al camino. Presentas una cosa, la puntúan tres jurados con sus manías y se les puede tener un detalle. Hay medallas, premio y una copa la primera vez que se gana.
+- **El secreto (hecho).** Está en `www/secreto.js`. No se lo cuentes a Gabriel si no pregunta: prefiere descubrirlo jugando.
+
 ## Más adelante
 
-- Feria semanal con un jurado nada imparcial.
-- Un secreto bajo la tierra. Gabriel prefiere descubrirlo jugando.
 
 ## Descartadas
 

@@ -38,6 +38,8 @@ const CULTIVO={
  polo:{n:'Polos de atún',uno:'polo de atún',plu:'polos de atún',un:'un polo de atún',min:45,vale:18,cabe:9,pide:0,tem:'verano',d:'Crecen ya congelados. La ciencia mira hacia otro lado.',frase:['Se me ha congelado el bigote.','Refresca y repite. Repite mucho.']},
  calabaza:{n:'Calabazas con cara',uno:'calabaza con cara',plu:'calabazas con cara',un:'una calabaza con cara',min:45,vale:18,cabe:9,pide:0,tem:'otono',d:'La cara ya la traen. El gesto depende del día.',frase:['Esta se parece a mi tío.','No le sostengas la mirada.']},
  bufanda:{n:'Bufandas',uno:'bufanda',un:'una bufanda',min:45,vale:18,cabe:9,pide:0,tem:'invierno',d:'Crecen hacia arriba. Nadie ha visto dónde acaban.',frase:['Pica. Me la quedo.','Abriga hasta el pensamiento.']},
+ // Solo aparece cuando se consigue su semilla
+ seta:{n:'Setas de luz',uno:'seta de luz',plu:'setas de luz',un:'una seta de luz',min:240,vale:70,cabe:9,pide:1e9,oc:1,d:'Alumbran sin enchufe. No digas de dónde han salido.',frase:['Ahora veo por dentro de los párpados.','Se apagan si les cuentas un secreto.']},
  // Cultivo de luna: solo crece mientras es de noche
  luna:{n:'Medias lunas',uno:'media luna',un:'una media luna',min:120,vale:60,cabe:9,pide:1e9,luna:1,d:'Recién salidas del cielo. Con mantequilla. Solo crecen de noche.',frase:['Cruje. Es de noche en mi boca.','La otra media está en el cielo. O en mi barriga.']}
 };
@@ -69,7 +71,7 @@ const CRUCE={
  lata:{n:'Lata de sardinas',uno:'lata de sardinas',plu:'latas de sardinas',un:'una lata de sardinas',vale:260,de:['sardina','caja'],d:'La naturaleza es sabia y trae abrelatas.',pista:'Alguien metió algo del mar en otra cosa.'},
  peluda:{n:'Caja peluda',uno:'caja peluda',plu:'cajas peludas',un:'una caja peluda',vale:320,de:['ovillo','caja'],d:'Si la cierras, ronronea. Si la abres, también.',pista:'Un cartón con mucha lana.'}};
 const cruza=(a,b)=>Object.keys(CRUCE).find(k=>CRUCE[k].de.includes(a)&&CRUCE[k].de.includes(b)&&a!==b);
-const TOPE={tomate:[4,9],ovillo:[3,9],sardina:[2,7],cascabel:[2,6],caja:[1,3],gatera:[2,6],polo:[2,6],calabaza:[2,6],bufanda:[2,6],luna:[2,5]};for(const c in TOPE)CULTIVO[c].tope=TOPE[c];
+const TOPE={tomate:[4,9],ovillo:[3,9],sardina:[2,7],cascabel:[2,6],caja:[1,3],gatera:[2,6],polo:[2,6],calabaza:[2,6],bufanda:[2,6],luna:[2,5],seta:[2,5]};for(const c in TOPE)CULTIVO[c].tope=TOPE[c];
 const BIEN={...CULTIVO,...PRODUCTO,...PLATO,...CRUCE};
 Object.assign(DIB,{
  leche:{fruto:d(28,28,()=>{P([[10,8],[18,8],[21,13],[21,25],[7,25],[7,13]],'#dfe8ff');R(8,14,12,10,'#ffffff');R(10,3,8,5,'#4a5ab0');R(10,3,8,1,'#8a9ae8');R(18,14,2,10,'#b8c4ec');R(9,16,2,5,'#fff');E(13,18,2.5,2,'#9a94b8');E(11,16,1.2,1.2,'#9a94b8');E(15,16,1.2,1.2,'#9a94b8')})},
@@ -82,6 +84,7 @@ const poloo=()=>{R(12,21,4,8,'#d8a864');R(12,21,1,8,'#ecc484');E(14,8,8,6,'#4f9e
 const lazo=(x,y,n)=>{for(let i=0;i<n;i++){const k=['#e8305a','#ffffff','#2fb87a','#ffffff'][i>>1&3];R(x+Math.round(Math.sin(i/4)*3),y-i,7,1,k);px(x+Math.round(Math.sin(i/4)*3),y-i,i%2?k:'#8a0f38')}};
 const croa=(y=0)=>{for(let i=0;i<=20;i++){const a=.35+i/20*2.45,q=Math.sin(i/20*3.14),x=14+Math.cos(a)*9.5,z=6+y+Math.sin(a)*10;E(x,z,1.5+q*4,1.5+q*4,'#e8a040')}for(let i=0;i<=20;i++){const a=.35+i/20*2.45,q=Math.sin(i/20*3.14);E(14+Math.cos(a)*9.5-.6,5.2+y+Math.sin(a)*10,.6+q*2.6,.5+q*2.2,'#ffd070')}for(let i=3;i<18;i+=3){const a=.35+i/20*2.45;R(14+Math.cos(a)*9.5,3+y+Math.sin(a)*10,1,6,'#b86a1c')}};
 Object.assign(DIB,{
+ seta:{joven:d(20,22,()=>{R(9,12,3,8,'#e8d8c0');E(10,10,4.5,3.5,'#3ca8a0');px(9,9,'#a8fff0')}),maduro:d(28,32,()=>{for(const[x,y,e]of[[8,16,.8],[20,18,.7],[14,8,1.15]]){R(x-1.5*e,y,3*e+1,30-y,'#f0e4cc');E(x,y,8*e,5.5*e,'#3cc8b8');E(x-1,y-1.5*e,5*e,2.6*e,'#8affe0');px(x-3,y-2,'#fff');px(x+3,y,'#e0fff4')}}),fruto:d(28,28,()=>{R(11,14,6,11,'#f0e4cc');R(15,14,2,11,'#c8b498');E(14,12,11.5,8,'#3cc8b8');E(12,9,7,4,'#8affe0');R(8,7,3,2,'#fff');E(20,12,1.8,1.5,'#e0fff4');E(8,14,1.8,1.4,'#e0fff4');R(4,16,20,2,'#2a8a88')})},
  luna:{joven:d(22,22,()=>{hoja(11,20,1);hoja(11,20,-1);R(10,10,2,10,TA);E(11,8,4,4,'#5a68b8');E(9,7,2,2,'#a8b8ff')}),maduro:d(28,34,()=>{R(13,18,2,15,TA);hoja(14,32,1);hoja(13,31,-1);croa(1);px(5,3,'#fff6c0');px(23,1,'#fff6c0');px(14,2,'#fff6c0')}),fruto:d(28,24,()=>croa(1))},
  gatera:{joven:d(22,22,()=>{R(10,10,2,11,TA);hoja(11,19,1);hoja(11,17,-1);hoja(11,14,1);E(11,8,2,3,'#a88ae0')}),
   maduro:d(28,34,()=>{for(const[x,y]of[[8,10],[14,5],[20,11]]){R(x,y+6,2,26-y,TA);for(let i=0;i<4;i++){E(x+1,y+i*3,3-(i===0?1:0),2,i%2?'#b48cf0':'#8a5cd8');px(x,y+i*3-1,'#e4d0ff')}}hoja(14,32,1);hoja(14,32,-1);hoja(15,27,1);hoja(13,27,-1)}),
