@@ -5,7 +5,9 @@ Una granja de gatos: siembras, crías animales y sirves pedidos. Del género de 
 ## Antes de empezar
 
 1. Lee `universo.md` y `juegos.md` del repositorio privado `universo-sinblanca`, en su rama predeterminada, y mira sus imágenes. Ahí están el mundo, los personajes, el estilo y qué es de cada juego. Si no lo tienes a mano, pide a Gabriel que lo añada al proyecto: no te lo inventes.
-2. Lee `docs/backlog.md`: etapas, alcance e ideas.
+2. Lee `docs/backlog.md`: qué está decidido, etapas, alcance e ideas.
+
+Este juego sigue la guía del universo en su commit `7eafc61` (30-12-2026).
 
 ## Reglas
 
