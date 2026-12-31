@@ -30,9 +30,20 @@ const CULTIVO={
  cascabel:{n:'Cascabeles',uno:'cascabel',un:'un cascabel',min:120,vale:26,cabe:9,pide:72,d:'Los ponen en los collares para saber dónde estás. Aquí los cultivas tú.',frase:['Así no hay quien aceche.','Clin, clin. Qué vergüenza.']},
  caja:{n:'Cajas de cartón',uno:'caja de cartón',un:'una caja',min:360,vale:90,cabe:4,pide:126,d:'Salen vacías. Nadie explica lo de los ojos.',frase:['Si quepo, es mía.','Dentro hay alguien. Ah, no: soy yo.']}
 };
+// Lo que dan los animales. Con los cultivos forma BIEN: todo lo que se guarda, se vende y se encarga. tope: entre cuántos se pide
+const PRODUCTO={
+ leche:{n:'Leche de rata',uno:'leche',plu:'leches',un:'una leche',vale:14,tope:[2,6],de:'q',d:'Sabe a leche. No preguntes más.'},
+ queso:{n:'Quesos',uno:'queso',un:'un queso',vale:60,tope:[1,3],de:'q',d:'Curado por profesionales de cuatro patas.'},
+ huevo:{n:'Huevos',uno:'huevo',un:'un huevo',vale:12,tope:[3,8],de:'g',d:'Redondos por un lado. Por el otro, casi.'}};
+const TOPE={tomate:[4,9],ovillo:[3,9],sardina:[2,7],cascabel:[2,6],caja:[1,3]};for(const c in TOPE)CULTIVO[c].tope=TOPE[c];
+const BIEN={...CULTIVO,...PRODUCTO};
+Object.assign(DIB,{
+ leche:{fruto:d(28,28,()=>{P([[10,8],[18,8],[21,13],[21,25],[7,25],[7,13]],'#dfe8ff');R(8,14,12,10,'#ffffff');R(10,3,8,5,'#4a5ab0');R(10,3,8,1,'#8a9ae8');R(18,14,2,10,'#b8c4ec');R(9,16,2,5,'#fff');E(13,18,2.5,2,'#9a94b8');E(11,16,1.2,1.2,'#9a94b8');E(15,16,1.2,1.2,'#9a94b8')})},
+ queso:{fruto:d(28,28,()=>{P([[2,17],[18,6],[26,13],[26,16]],'#ffe070');R(2,17,24,8,'#ffc42c');R(2,23,24,2,'#d88a1c');E(9,20,2.5,2,'#c8741e');E(19,21,2,1.6,'#c8741e');E(17,12,2.4,1.5,'#e8a020');E(23,18,1.4,1.2,'#c8741e')})},
+ huevo:{fruto:d(28,28,()=>{E(14,16,8.5,10,'#ffe8c8');E(14,12,6.5,7,'#ffe8c8');E(11,11,2.5,3,'#ffffff');R(9,23,10,2,'#e0b890');px(17,14,'#d8a878');px(12,19,'#d8a878');px(18,19,'#d8a878')})}});
 const tarda=c=>CULTIVO[c].min*MIN;
 // 0 a 1: cuánto ha crecido
 const crece=(h,ya=Date.now())=>h.c?Math.max(0,Math.min(1,(ya-h.t)/tarda(h.c))):0;
 const falta=ms=>{const m=Math.ceil(ms/MIN);if(ms<MIN)return Math.max(1,Math.ceil(ms/1e3))+' s';if(m<60)return m+' min';const h=m/60|0;return h+' h'+(m%60?` ${m%60} min`:'')};
-return{CULTIVO,DIB,ORDEN:Object.keys(CULTIVO),tarda,crece,falta,maduro:(h,ya)=>!!h.c&&crece(h,ya)>=1}
+return{CULTIVO,PRODUCTO,BIEN,BIENES:Object.keys(BIEN),DIB,ORDEN:Object.keys(CULTIVO),tarda,crece,falta,maduro:(h,ya)=>!!h.c&&crece(h,ya)>=1}
 })();

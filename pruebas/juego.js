@@ -7,7 +7,7 @@ const s=http.createServer((q,r)=>fs.readFile(path.join(raiz,path.normalize(q.url
  const foto=(p,n)=>sale&&p.screenshot({path:`${sale}/${n}.png`}),E=(p,f,a)=>p.evaluate(f,a);
  const entra=async p=>{await p.click('#eIn');await p.waitForFunction(()=>document.documentElement.dataset.v==='granja');await p.waitForTimeout(700)};
  // Dedo por encima de una lista de puntos, a saltos largos como un gesto rápido
- const pasa=async(p,l,n=2)=>{await p.mouse.move(...l[0]);await p.mouse.down();for(const q of l.slice(1))await p.mouse.move(...q,{steps:n});await p.mouse.up()};
+ const pasa=async(p,l,n=2)=>{if(!l.length)return;await p.mouse.move(...l[0]);await p.mouse.down();for(const q of l.slice(1))await p.mouse.move(...q,{steps:n});await p.mouse.up()};
  const huerto=(p,i)=>E(p,i=>{const[x,z]=[[-2.8,-1.45],[0,-1.45],[2.8,-1.45]][i];return Granja.enPantalla(x,z,.1)},i);
  try{
   const cx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});let p=await abre(cx,'?luz=0');await p.waitForTimeout(300);await foto(p,'1-entrada');await entra(p);await foto(p,'2-llegada');
@@ -15,7 +15,7 @@ const s=http.createServer((q,r)=>fs.readFile(path.join(raiz,path.normalize(q.url
   let pl=await E(p,()=>Granja.plantas.map(a=>a.slice(1)));assert.equal(pl.length,9);const quita=pl.slice().sort((a,b)=>a[1]-b[1]);
   await p.mouse.move(...quita[0]);await p.mouse.down();for(const q of quita.slice(1,6))await p.mouse.move(...q,{steps:2});await foto(p,'3-cosecha');for(const q of quita.slice(6))await p.mouse.move(...q,{steps:2});await p.mouse.up();
   let S=await E(p,()=>Campo.S);assert.equal(S.total,9);assert.equal(S.cesta.ovillo,9);assert.equal(S.huertos[0].c,'');
-  await p.waitForFunction(()=>Granja.vuelos===0&&document.querySelector('#hCes b').textContent==='9/60');
+  await p.waitForFunction(()=>Granja.vuelos===0&&document.querySelector('#hCes b').textContent==='9/80');
   await p.click('#hMis.lista');assert.equal((await E(p,()=>Campo.S)).big,10,'la misión se cobra');
   // sembrar los tres huertos arrastrando un tomate, sin soltar
   const t=await p.locator('.saco[data-c=tomate]').boundingBox(),h=[];for(const i of[0,1,2])h.push(await huerto(p,i));
@@ -42,11 +42,18 @@ const s=http.createServer((q,r)=>fs.readFile(path.join(raiz,path.normalize(q.url
   // comprar huertos, hasta seis, y el almacén: sin dinero no se puede
   await E(p,()=>{Campo.S.big=100;Negocio.solar()});assert(await p.isDisabled('#compra'));await p.click('.x');await E(p,()=>{Campo.S.big=9999});for(const n of[4,5,6]){await E(p,()=>Negocio.solar());await p.click('#compra');assert.equal(await E(p,()=>Campo.S.huertos.length),n)}
   S=await E(p,()=>Campo.S);assert.equal(S.big,9999-2250);await E(p,()=>Negocio.solar());assert.equal(await E(p,()=>document.querySelector('dialog').open),false);
-  await E(p,()=>{const S=Campo.S,t=Date.now()-9e7;for(let i=1;i<6;i++)S.huertos[i]={c:'ovillo',t,q:0};S.cesta={ovillo:55};Granja.relee();Campo.mandos();Campo.marcas()});await p.waitForTimeout(900);await foto(p,'7c-seis-huertos');
+  await E(p,()=>{const S=Campo.S,t=Date.now()-9e7;for(let i=1;i<6;i++)S.huertos[i]={c:'ovillo',t,q:0};S.cesta={ovillo:75};Granja.relee();Campo.mandos();Campo.marcas()});await p.waitForTimeout(900);await foto(p,'7c-seis-huertos');
   // almacén lleno: lo maduro se queda en la mata
-  for(let k=0;k<3;k++){pl=await E(p,()=>Granja.plantas.map(a=>a.slice(1)).filter(a=>a[1]>190&&a[1]<800&&a[0]>5&&a[0]<385));await pasa(p,pl,2)}S=await E(p,()=>Campo.S);assert.equal(S.cesta.ovillo,60);assert.match(await p.textContent('#globo'),/No cabe más/);await p.waitForFunction(()=>Granja.vuelos===0);await p.click('#hCes');await p.click('#amplia');S=await E(p,()=>Campo.S);assert.equal(S.alm,1);assert.equal(await p.textContent('#hCes b'),'60/120');await p.click('.x');
+  for(let k=0;k<3;k++){pl=await E(p,()=>Granja.plantas.map(a=>a.slice(1)).filter(a=>a[1]>190&&a[1]<800&&a[0]>5&&a[0]<385));await pasa(p,pl,2)}S=await E(p,()=>Campo.S);assert.equal(S.cesta.ovillo,80);assert.match(await p.textContent('#globo'),/No cabe más/);await p.waitForFunction(()=>Granja.vuelos===0);await p.click('#hCes');await p.click('#amplia');S=await E(p,()=>Campo.S);assert.equal(S.alm,1);assert.equal(await p.textContent('#hCes b'),'80/160');await p.click('.x');
+  // ratas y gallinas: se contratan, trabajan solas, se recoge con el dedo y piden lo suyo
+  await E(p,()=>{Campo.S.big=9999;Campo.S.cesta={};Campo.S.alm=2;Corral.abre('solarq')});await p.click('#compra');S=await E(p,()=>Campo.S);assert.equal(S.q.niv,1);assert.equal(await E(p,()=>Granja.sueltos.length),3);
+  await E(p,()=>Corral.abre('solarg'));await p.click('#compra');await E(p,()=>{Campo.S.q.t-=36e5;Campo.S.g.t-=36e5;Corral.pinta()});const su=()=>E(p,()=>Granja.sueltos);assert.equal((await su()).length,16);await p.waitForTimeout(2500);
+  for(let k=0;k<3;k++)await pasa(p,(await su()).filter(a=>a[0]==='huevo').map(a=>a.slice(1)),3);S=await E(p,()=>Campo.S);assert.equal(S.cesta.huevo,8);await E(p,()=>Granja.lleva('queseria'));await p.waitForTimeout(2500);await foto(p,'7d-corral');for(let k=0;k<3;k++)await pasa(p,(await su()).filter(a=>a[0]==='leche').map(a=>a.slice(1)),3);S=await E(p,()=>Campo.S);assert.equal(S.cesta.leche,8);
+  await E(p,()=>{Campo.S.q.pet=4;Corral.abre('queseria')});g=await E(p,()=>Campo.S.big);await p.click('#concede');assert.equal(await E(p,()=>Campo.S.big),g-20);await p.click('#cuaja');await foto(p,'7e-queseria');S=await E(p,()=>Campo.S);assert.equal(S.cesta.leche,5);assert.equal(S.q.cura.length,1);assert(await p.isDisabled('#cuaja'));await p.click('#sube');assert.equal(await E(p,()=>Campo.S.q.niv),2);await p.click('.x');
+  await E(p,()=>{Campo.S.q.cura[0]-=18e5;Campo.S.q.t-=9*18e4;Corral.pinta()});assert.deepEqual((await su()).map(a=>a[0]).sort(),['leche','leche','leche','leche','leche','leche','leche','leche','leche','queso'],'el doble de leche al conceder');
+  await E(p,()=>{Campo.S.g.ord=6;Campo.S.g.base=0;Corral.abre('gallinero')});await foto(p,'7f-gallinero');assert(await p.isDisabled('#cumple'));await E(p,()=>{Campo.S.rec.huevo=10;Corral.abre('gallinero')});g=await E(p,()=>Campo.S.big);await p.click('#cumple');assert.equal(await E(p,()=>Campo.S.big),g+100);await p.click('.x');
   // todo lo que se toca responde, y el gato llega a todos sus rincones
-  await E(p,()=>{for(const n of['casa','pozo','espanta','arbol','farol','verja','valla','solarq','solarg'])Campo.juego.cosa(n);for(let i=0;i<7;i++)Campo.juego.cosa('estanque')});await p.waitForTimeout(300);await foto(p,'8-atardecer');
+  await E(p,()=>{for(const n of['casa','pozo','espanta','arbol','farol','verja','valla'])Campo.juego.cosa(n);for(const k of['rata','gallina','clo'])Campo.juego.animal(k);for(let i=0;i<7;i++)Campo.juego.cosa('estanque')});await p.waitForTimeout(300);await foto(p,'8-atardecer');
   await p.click('#hAj');await foto(p,'9-ajustes');await p.click('[data-k=musica]');assert.equal((await E(p,()=>Campo.S)).aj.musica,false);
   assert.equal(await E(p,()=>Campo.atras()),true);assert.equal(await E(p,()=>Campo.atras()),true);assert.equal(await E(p,()=>document.documentElement.dataset.v),'entrada');assert.equal(await E(p,()=>Campo.atras()),false);await p.close();
   // de noche, con todos los cultivos y en un móvil estrecho

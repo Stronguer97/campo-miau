@@ -3,16 +3,16 @@ window.Campo=(()=>{
 const $=i=>document.getElementById(i),D=$('dlg'),C=Cultivos,CL='campomiau1',raiz=document.documentElement;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),mil=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.'),al=a=>a[Math.random()*a.length|0];
 /* ---- partida guardada ---- */
-const nueva=()=>({v:1,gato:{de:'mio',nombre:'',pelo:'#58b888',marca:'calcetines',ojos:'#ffd23f',lleva:{cab:'cordobes',cue:'panuelo'}},tiene:[],huertos:[{c:'ovillo',t:Date.now()-36e5,q:0},{c:'',t:0,q:0},{c:'',t:0,q:0}],cesta:{},total:0,big:0,alm:0,sems:{},rec:{},n:{},mis:{},tab:[],vis:{},visto:0,pasos:{},aj:{musica:true,sonido:true,vibra:true}});
+const nueva=()=>({v:1,gato:{de:'mio',nombre:'',pelo:'#58b888',marca:'calcetines',ojos:'#ffd23f',lleva:{cab:'cordobes',cue:'panuelo'}},tiene:[],huertos:[{c:'ovillo',t:Date.now()-36e5,q:0},{c:'',t:0,q:0},{c:'',t:0,q:0}],cesta:{},total:0,big:0,alm:0,sems:{},rec:{},n:{},mis:{},tab:[],vis:{},q:{niv:0,t:0,cura:[]},g:{niv:0,t:0},visto:0,pasos:{},aj:{musica:true,sonido:true,vibra:true}});
 // Lo que falte o venga mal se repone; lo que no se conoce se conserva
 const lee=()=>{const b=nueva();let t;try{t=localStorage.getItem(CL);if(!t)return b;const s=JSON.parse(t);if(!s||typeof s!=='object')throw 0;
-  const r={...b,...s,aj:{...b.aj,...s.aj},pasos:{...s.pasos},cesta:{...s.cesta},sems:{...s.sems},n:{...s.n},mis:{...s.mis},vis:{...s.vis},tab:Array.isArray(s.tab)?s.tab:[],gato:s.gato?.de?s.gato:b.gato};
+  const r={...b,...s,aj:{...b.aj,...s.aj},pasos:{...s.pasos},cesta:{...s.cesta},sems:{...s.sems},n:{...s.n},mis:{...s.mis},vis:{...s.vis},q:{...b.q,...s.q},g:{...b.g,...s.g},tab:Array.isArray(s.tab)?s.tab:[],gato:s.gato?.de?s.gato:b.gato};
   r.huertos=(Array.isArray(s.huertos)&&s.huertos.length>=3?s.huertos:b.huertos).map(h=>C.CULTIVO[h?.c]?{...h,t:Math.min(+h.t||0,Date.now()),q:+h.q||0}:{c:'',t:0,q:0});r.total=+s.total||0;r.big=Math.max(0,+s.big||0);r.alm=+s.alm||0;
   // Partidas de la 0.1.1: las semillas ya descubiertas se conservan y lo recogido cuenta
   if(!s.sems)for(const c of C.ORDEN)if(C.CULTIVO[c].pide&&r.total>=C.CULTIVO[c].pide)r.sems[c]=1;r.rec=s.rec?{...s.rec}:{...r.cesta};return r}
  catch{try{localStorage.setItem(CL+'-rota',t)}catch{}return b}};
 const S=lee();const guarda=()=>{try{localStorage.setItem(CL,JSON.stringify(S))}catch{}};
-const tiene=c=>!C.CULTIVO[c].pide||!!S.sems[c],hay=()=>Object.values(S.cesta).reduce((a,b)=>a+b,0),cabe=(n=S.alm)=>60+40*n+20*n*n;
+const tiene=c=>C.PRODUCTO[c]?S[C.PRODUCTO[c].de].niv>0:!C.CULTIVO[c].pide||!!S.sems[c],hay=()=>Object.values(S.cesta).reduce((a,b)=>a+b,0),cabe=(n=S.alm)=>80+60*n+20*n*n;
 const copia=(o,c)=>{c.width=o.width;c.height=o.height;c.getContext('2d').drawImage(o,0,0)};
 const dib=(c,en)=>copia(C.DIB[c].fruto,en);
 
@@ -53,7 +53,7 @@ const COSA={casa:['No abre nadie. Claro, vives tú.','Has llamado a tu propia pu
  espanta:['No se mueve. Da penilla.','Lleva corbata. Querrá venderte algo.','Los pájaros le traen comida.','Nadie sabe qué es. Mide como un armario.'],
  verja:['Por aquí viene la gente. Cuando viene.','La cerradura es de adorno. Como yo.'],valla:['La valla está para sentarse encima.','Separa la hierba de la hierba.'],
  estanque:['Hay algo ahí abajo. Hace como que no.','El agua moja. Mal asunto.','Se ve tu cara. Guapísima.'],arbol:['Naranjas. Los gatos no comen naranjas.','Si cae una, yo no he sido.','A este ya te has subido. Bajar es otra cosa.'],farol:['Ha parpadeado. O has sido tú.','Quien toca la bombilla, la cambia.'],
-solarq:['Aquí irán las ratas queseras. Están negociando el contrato.','Pronto: queso. Ya veremos cuándo es pronto.'],solarg:['Se busca gallina con experiencia mandando.','Ha venido una a la entrevista. No le hemos gustado.']};
+solarq:[''],solarg:['']};
 const SUENA={casa:'puerta',pozo:'eco',espanta:'toc',estanque:'agua',arbol:'hojas',farol:'toc',verja:'puerta',valla:'toc',solarq:'toc',solarg:'toc'},va={};
 const listo=[];
 /* ---- lo que la granja pregunta y cuenta ---- */
@@ -62,12 +62,15 @@ const juego={S,
  lleno(){if(hay()<cabe())return false;const y=performance.now();if(y>noCabe){noCabe=y+2500;Sonido.no();dice('No cabe más. Vende algo o amplía el almacén.')}return true},
  cosecha(i,n){const h=S.huertos[i],c=h.c;h.q|=1<<n;S.cesta[c]=(S.cesta[c]||0)+1;S.rec[c]=(S.rec[c]||0)+1;S.total++;enCesta++;S.pasos.cosecho=1;const fin=h.q===(1<<C.CULTIVO[c].cabe)-1;if(fin)S.huertos[i]={c:'',t:0,q:0};guarda();
   if(fin){if(Math.random()<.4)dice(al(C.CULTIVO[c].frase));setTimeout(()=>enMano||mandos(),450)}},
+ // Leche, quesos y huevos: se cogen igual, con el dedo
+ nido(c){if(!Corral.coge(c))return false;S.cesta[c]=(S.cesta[c]||0)+1;S.rec[c]=(S.rec[c]||0)+1;S.total++;enCesta++;guarda();return true},
  llega(c,n){enCesta=Math.max(0,enCesta-1);Sonido.cesta(n);marcas();const b=$('hCes');b.classList.remove('bum');void b.offsetWidth;b.classList.add('bum');if(!enCesta&&listo.length)setTimeout(regalo,350)},
  cesta(){const r=$('hCes').getBoundingClientRect();return[r.left+24,r.top+20]},
  madura(i){Sonido.listo();pista()},
  huerto(i){const h=S.huertos[i];if(!h.c){elige=i;Sonido.toque();Granja.acude(i);return dice('Aquí cabe algo. Elige semilla.')}const k=C.CULTIVO[h.c];if(!C.maduro(h)){Sonido.brota();Granja.acude(i);dice(`${k.n}: quedan ${C.falta(C.tarda(h.c)-(Date.now()-h.t))}.`)}},
- mima(){Sonido.miau();Sonido.ronroneo(0,.45);dice(al(['Vale. Un poco más.','Ahí. Justo ahí.','Estoy trabajando.','Con la otra mano también.','Prrr. No se lo cuentes a nadie.']))},
+ mima(){S.n.mima=(S.n.mima||0)+1;Sonido.miau();Sonido.ronroneo(0,.45);dice(al(['Vale. Un poco más.','Ahí. Justo ahí.','Estoy trabajando.','Con la otra mano también.','Prrr. No se lo cuentes a nadie.']))},
  solar(i){Sonido.toc();Negocio.solar(i)},
+ animal(k){Corral.animal(k)},
  cosa(n){if(Negocio.abre(n))return;Sonido[SUENA[n]]();const l=COSA[n],k=va[n]=((va[n]??-1)+1);if(n==='estanque'&&k===6){Granja.salePato();S.pasos.pato=1;guarda();Sonido.pato(0,.3);return dice('Ha salido un pato de goma. No preguntes.')}dice(l[k%l.length])},
  dice:()=>performance.now()>hasta+4e3&&dice(al(SUELTO())),
  globo(x,y){if(!G.classList.contains('v'))return;if(performance.now()>hasta){G.classList.remove('v');return}const w=G.offsetWidth,W=innerWidth,l=Math.max(12,Math.min(W-w-12,x-w/2)),t=Math.max(78,y-G.offsetHeight-8);G.style.translate=`${Math.round(l)}px ${Math.round(t)}px`;G.style.setProperty('--dx',Math.max(-w/2+16,Math.min(w/2-16,x-l-w/2))+'px')},

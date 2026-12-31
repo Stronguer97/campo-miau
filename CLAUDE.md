@@ -30,7 +30,8 @@ Este juego sigue la guía del universo en su commit `2305b29` (31-12-2026).
 
 ## Cómo está hecho
 
-- `www/` es el juego entero, sin compilar: `granja.js` (mapa, gestos, gato), `cultivos.js` (esperas y dibujos de cada cultivo), `juego.js` (partida y ventanas), `vecinos.js` (personajes, frases y misiones: solo datos), `negocio.js` (tablón, venta, visitas y misiones), `sonido.js` y `novedades.js` (historial y actualización).
+- `www/` es el juego entero, sin compilar: `granja.js` (mapa, gestos, gato), `cultivos.js` (esperas y dibujos de cada cultivo), `juego.js` (partida y ventanas), `vecinos.js` (personajes, frases y misiones: solo datos), `negocio.js` (tablón, venta, visitas y misiones), `corral.js` (ratas y gallinas), `sonido.js` y `novedades.js` (historial y actualización).
+- En `arte/granja.js`, un mueble con `solo:'solar'` o `solo:'hecho'` es la cara sin construir o construida del mismo sitio, y `suelo_q` y `suelo_g` son trozos de suelo con la sombra de lo construido.
 - `www/img/` no se edita a mano: sale de la escena 3D de `arte/` con `sh arte/generar.sh`. El icono, con `node arte/icono.js`.
 - Prueba antes de publicar: `node pruebas/juego.js [carpeta para capturas]`. Mira también las capturas.
 - `?luz=0`, `1` o `2` en la dirección fuerza día, atardecer o noche.

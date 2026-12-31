@@ -1,7 +1,7 @@
 /* El negocio: tablón de encargos, venta, almacén, huertos en venta, visita del día y misiones. Los textos están en vecinos.js. */
 window.Negocio=(()=>{
 const A=Campo,{S,mil,al,ventana,dib,copia,dice}=A,C=Cultivos,V=Vecinos,$=i=>document.getElementById(i),D=$('dlg'),bg=n=>`${mil(n)} ${n===1?'bigote':'bigotes'}`;
-const QUIEN={...V.GENTE,...V.CASINO},cuenta=(k,n=1)=>{S.n[k]=(S.n[k]||0)+n},tengo=c=>S.cesta[c]||0,nom=(c,n)=>C.CULTIVO[c][n===1?'uno':'n'].toLowerCase();
+const QUIEN={...V.GENTE,...V.CASINO},cuenta=(k,n=1)=>{S.n[k]=(S.n[k]||0)+n},tengo=c=>S.cesta[c]||0,nom=(c,n)=>(n===1?C.BIEN[c].uno:C.BIEN[c].plu||C.BIEN[c].n).toLowerCase();
 const SALDO='<p class="saldo" data-big></p>';
 let vista='';const abre=(k,h,cl)=>{const y=D.scrollTop,igual=vista===k&&D.open;vista=k;ventana(h,cl);if(igual)D.scrollTop=y;A.saldo()};
 
@@ -11,16 +11,17 @@ const cara=(q,c,o='')=>{const g=QUIEN[q]?.g;if(!g)return copia(INC,c);const f=Ga
 const pintaD=()=>{D.querySelectorAll('[data-d]').forEach(q=>dib(q.dataset.d,q));D.querySelectorAll('[data-q]').forEach(q=>cara(q.dataset.q,q))};
 
 /* ---- encargos ---- */
-const CUANTO={tomate:[4,9],ovillo:[3,9],sardina:[2,7],cascabel:[2,6],caja:[1,3]},ESP=12e4,ROTO=24e4;
+const ESP=12e4,ROTO=24e4;
 const redon=n=>n<100?Math.round(n):Math.round(n/5)*5,entre=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const precio=(p,k)=>redon(Object.entries(p).reduce((a,[c,n])=>a+C.CULTIVO[c].vale*n,0)*k+8);
-const nuevo=i=>{const e=S.n.envia||0,ya=S.tab.map(t=>t?.q),q=al(Object.keys(V.GENTE).filter(k=>!ya.includes(k)&&k!==S.gato.de));let l=C.ORDEN.filter(A.tiene);
+const precio=(p,k)=>redon(Object.entries(p).reduce((a,[c,n])=>a+C.BIEN[c].vale*n,0)*k+8);
+const nuevo=i=>{const e=S.n.envia||0,ya=S.tab.map(t=>t?.q),q=al(Object.keys(V.GENTE).filter(k=>!ya.includes(k)&&k!==S.gato.de));let l=C.BIENES.filter(A.tiene);
  // Siempre hay una nota que se puede servir en pocos minutos
- if(i===1)l=l.filter(c=>C.CULTIVO[c].min<=20);const cuantos=Math.min(l.length,i===1||e<2?1:i===0&&e>8?entre(1,3):entre(1,2)),pide={};
- for(let k=0;k<cuantos;k++){const c=l.splice(Math.random()*l.length|0,1)[0],[a,b]=CUANTO[c];pide[c]=Math.max(1,Math.round(entre(a,b)*(1+Math.min(e,40)/60)/(cuantos>1?1.3:1)))}
+ if(i===1)l=l.filter(c=>(C.CULTIVO[c]?.min??99)<=20);const cuantos=Math.min(l.length,i===1||e<2?1:i===0&&e>8?entre(1,3):entre(1,2)),pide={};
+ for(let k=0;k<cuantos;k++){const c=l.splice(Math.random()*l.length|0,1)[0],[a,b]=C.BIEN[c].tope;pide[c]=Math.max(1,Math.round(entre(a,b)*(1+Math.min(e,40)/60)/(cuantos>1?1.3:1)))}
+ if(q==='nobara'&&A.tiene('leche')&&i!==1&&Math.random()<.6){const n=entre(3,8);return{q,t:al(V.LECHE),pide:{leche:n},paga:precio({leche:n},1.8)}}
  return{q,t:al(V.GENTE[q].pide),pide,paga:precio(pide,1.65)}};
 const PRIMEROS=[{q:'remedios',t:'Son para mi sobrino. No tengo sobrino.',pide:{ovillo:3},paga:25},{q:'eusebio',t:'Para el tractor. Dice que tiene hambre.',pide:{tomate:6},paga:28},{q:'paco',t:'Lo de siempre. Si no estoy, he ido a por cambio.',pide:{ovillo:4,tomate:3},paga:44}];
-const vale=t=>t&&(t.espera||QUIEN[t.q]&&t.pide&&Object.keys(t.pide).every(c=>C.CULTIVO[c]));
+const vale=t=>t&&(t.espera||QUIEN[t.q]&&t.pide&&Object.keys(t.pide).every(c=>C.BIEN[c]));
 const repone=()=>{const ya=Date.now();let cambia=false;if(!S.tab.length){S.tab=structuredClone(PRIMEROS);cambia=true}
  for(let i=0;i<3;i++){const t=S.tab[i];if(!vale(t)||t.espera&&(t.espera<=ya||t.espera>ya+ROTO)){S.tab[i]=null;S.tab[i]=nuevo(i);cambia=true}}if(cambia)A.guarda();return cambia};
 const listo=t=>t&&!t.espera&&Object.entries(t.pide).every(([c,n])=>tengo(c)>=n);
@@ -38,9 +39,9 @@ const envia=i=>{const t=S.tab[i];if(!listo(t))return;for(const c in t.pide)S.ces
 
 /* ---- la furgoneta: vender y ampliar ---- */
 const pedido=c=>S.tab.reduce((a,t)=>a+(t?.pide?.[c]||0),0);
-const vender=()=>{const l=C.ORDEN.filter(c=>A.tiene(c)||tengo(c)),h=A.hay(),p=60+90*S.alm+60*S.alm*S.alm;
- abre('vender',`<h2 id="dt">La furgoneta</h2>${SALDO}<p>${h?`Llevas ${mil(h)} de ${mil(A.cabe())}.`:'No hay nada que vender. La furgoneta tampoco arranca de vacío.'}</p><ul class="cesta venta">${l.map(c=>{const k=C.CULTIVO[c],n=tengo(c),q=pedido(c);return`<li><canvas data-d="${c}"></canvas><div><b>${k.n}</b><p>${bg(k.vale)} por pieza${q?`<em>El tablón pide ${q}</em>`:''}</p></div><strong>${mil(n)}</strong>${n?`<div class="dos"><button class="px verde" data-v="${c}" data-n="1">Vender 1</button><button class="px verde" data-v="${c}" data-n="${n}">Todo: ${mil(n*k.vale)}</button></div>`:''}</li>`}).join('')}</ul><h3>El almacén</h3><p>Con la ampliación caben ${mil(A.cabe(S.alm+1))} cosas.</p><button class="px" id="amplia"${S.big<p?' disabled':''}>Ampliar: ${bg(p)}</button>`);pintaD();
- D.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const c=b.dataset.v,n=Math.min(+b.dataset.n,tengo(c));if(!n)return;S.cesta[c]-=n;cuenta('vende',n);salen++;A.cobra(n*C.CULTIVO[c].vale);A.guarda();Sonido.cobra(n*C.CULTIVO[c].vale);A.marcas();vender()});
+const vender=()=>{const l=C.BIENES.filter(c=>A.tiene(c)||tengo(c)),h=A.hay(),p=60+90*S.alm+60*S.alm*S.alm;
+ abre('vender',`<h2 id="dt">La furgoneta</h2>${SALDO}<p>${h?`Llevas ${mil(h)} de ${mil(A.cabe())}.`:'No hay nada que vender. La furgoneta tampoco arranca de vacío.'}</p><ul class="cesta venta">${l.map(c=>{const k=C.BIEN[c],n=tengo(c),q=pedido(c);return`<li><canvas data-d="${c}"></canvas><div><b>${k.n}</b><p>${bg(k.vale)} por pieza${q?`<em>El tablón pide ${q}</em>`:''}</p></div><strong>${mil(n)}</strong>${n?`<div class="dos"><button class="px verde" data-v="${c}" data-n="1">Vender 1</button><button class="px verde" data-v="${c}" data-n="${n}">Todo: ${mil(n*k.vale)}</button></div>`:''}</li>`}).join('')}</ul><h3>El almacén</h3><p>Con la ampliación caben ${mil(A.cabe(S.alm+1))} cosas.</p><button class="px" id="amplia"${S.big<p?' disabled':''}>Ampliar: ${bg(p)}</button>`);pintaD();
+ D.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const c=b.dataset.v,n=Math.min(+b.dataset.n,tengo(c));if(!n)return;S.cesta[c]-=n;cuenta('vende',n);salen++;A.cobra(n*C.BIEN[c].vale);A.guarda();Sonido.cobra(n*C.BIEN[c].vale);A.marcas();vender()});
  $('amplia').onclick=()=>{if(!A.paga(p))return Sonido.no();S.alm++;A.guarda();Sonido.obra();A.marcas();vender()}};
 
 /* ---- huertos en venta ---- */
@@ -53,9 +54,9 @@ const hoy=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth(
 const espera=()=>S.vis.dia===hoy()&&!S.vis.hecho&&QUIEN[S.vis.q];
 const llega=()=>{if(S.vis.dia===hoy()||!(S.n.envia>0))return;const l=V.ACERTIJO.map((a,i)=>i).filter(i=>i!==S.vis.a&&V.ACERTIJO[i].vale.some(A.tiene)),casino=(S.n.visita||0)>2&&Math.random()<.25,g=Object.keys(casino?V.CASINO:V.GENTE).filter(q=>QUIEN[q].g&&q!==S.vis.q&&q!==S.gato.de);S.vis={dia:hoy(),q:al(g),a:al(l),no:[],hecho:0};A.guarda();ponla()};
 const ponla=()=>{const q=espera()?S.vis.q:'';Granja.visita(q?QUIEN[q].g:null);const b=$('lVis');b.hidden=!q;if(q){const c=document.createElement('canvas');cara(q,c);b.replaceChildren(c)}};
-let ofrece='';const premio=c=>redon(35+C.CULTIVO[c].vale*4);
-const visita=()=>{const v=S.vis,q=QUIEN[v.q],a=V.ACERTIJO[v.a],l=C.ORDEN.filter(c=>tengo(c)>0);if(!l.includes(ofrece))ofrece='';
- abre('visita',`<h2 id="dt">${q.n}</h2><div class="escena" data-luz="${Granja.luz>1.4?'noche':Granja.luz>.5?'tarde':'dia'}"><p class="globo v" id="vDice">${a.t}</p><canvas id="vGato" width="44" height="54"></canvas></div>${l.length?`<h3>¿Qué le das?</h3><div class="ofrece">${l.map(c=>`<button data-o="${c}" class="saco${c===ofrece?' sel':''}${v.no?.includes(c)?' ya':''}" aria-label="${C.CULTIVO[c].n}"><canvas data-d="${c}"></canvas><small>${mil(tengo(c))}</small></button>`).join('')}</div>`:'<p class="falta">Ahora no tienes nada en la cesta. Espera sin prisa hasta esta noche.</p>'}<button class="px oro mid" id="da"${ofrece?'':' disabled'}>${ofrece?`Darle ${C.CULTIVO[ofrece].un}`:'Elige algo'}</button>`);pintaD();Gatos.foto(q.g,'f',0,'',0,$('vGato'));
+let ofrece='';const premio=c=>redon(35+C.BIEN[c].vale*4);
+const visita=()=>{const v=S.vis,q=QUIEN[v.q],a=V.ACERTIJO[v.a],l=C.BIENES.filter(c=>tengo(c)>0);if(!l.includes(ofrece))ofrece='';
+ abre('visita',`<h2 id="dt">${q.n}</h2><div class="escena" data-luz="${Granja.luz>1.4?'noche':Granja.luz>.5?'tarde':'dia'}"><p class="globo v" id="vDice">${a.t}</p><canvas id="vGato" width="44" height="54"></canvas></div>${l.length?`<h3>¿Qué le das?</h3><div class="ofrece">${l.map(c=>`<button data-o="${c}" class="saco${c===ofrece?' sel':''}${v.no?.includes(c)?' ya':''}" aria-label="${C.BIEN[c].n}"><canvas data-d="${c}"></canvas><small>${mil(tengo(c))}</small></button>`).join('')}</div>`:'<p class="falta">Ahora no tienes nada en la cesta. Espera sin prisa hasta esta noche.</p>'}<button class="px oro mid" id="da"${ofrece?'':' disabled'}>${ofrece?`Darle ${C.BIEN[ofrece].un}`:'Elige algo'}</button>`);pintaD();Gatos.foto(q.g,'f',0,'',0,$('vGato'));
  D.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ofrece=b.dataset.o;Sonido.toque();visita()});
  $('da').onclick=()=>{const c=ofrece;if(!c)return;if(!a.vale.includes(c)){v.no=[...new Set([...(v.no||[]),c])];ofrece='';A.guarda();Sonido.no();visita();$('vDice').textContent=al(V.NO);Gatos.foto(q.g,'f',0,'cerrados',0,$('vGato'));return}
   const p=premio(c);S.cesta[c]--;v.hecho=1;cuenta('visita');S.n['con_'+v.q]=(S.n['con_'+v.q]||0)+1;A.cobra(p);A.guarda();ofrece='';Sonido.miau(1);Sonido.cobra(p,.3);A.marcas();const j=A.job;$('vDice').textContent=al(q.gracias);Gatos.foto(q.g,'f',0,'feliz',0,$('vGato'));$('vGato').classList.add('salta');const b=$('da');D.querySelectorAll('.ofrece,h3').forEach(e=>e.remove());b.textContent=`Cobrar ${bg(p)}`;b.onclick=()=>{Sonido.cerrar();A.cierra()};
@@ -69,16 +70,16 @@ const misiones=()=>{const l=vivas(),n=V.MISION.filter(m=>S.mis[m.id]).length;abr
  D.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=V.MISION.find(m=>m.id===b.dataset.m);cobraM(m);if(!m.sem)misiones()})};
 let antes='';
 const marca=()=>{const l=vivas(),m=l.find(hecha)||l[0],b=$('hMis');b.hidden=!m;if(m){const ok=hecha(m),v=Math.min(m.n(S),m.de);b.classList.toggle('lista',ok);b.querySelector('span').textContent=ok?`¡Hecho! Cobra ${m.sem?'tu semilla':bg(m.big)}`:m.t;b.querySelector('em').textContent=ok?'':`${mil(v)}/${mil(m.de)}`;b.querySelector('b').style.width=(ok?100:v/m.de*100)+'%';if(ok&&antes!==m.id&&document.documentElement.dataset.v==='granja')Sonido.aviso();antes=ok?m.id:''}
- const k=S.tab.filter(listo).length;$('lTab').classList.toggle('punto',k>0);Granja.avisa('tablon',k>0);Granja.avisa('verja',!!espera())};
+ const k=S.tab.filter(listo).length;$('lTab').classList.toggle('punto',k>0);Granja.avisa('tablon',k>0);Granja.avisa('verja',!!espera());Corral.marca()};
 $('hMis').onclick=()=>{const m=vivas().find(hecha);if(m)return cobraM(m);Sonido.toque();misiones()};
 $('hBig').onclick=$('hCes').onclick=()=>{Sonido.toque();vender()};$('lTab').onclick=()=>{Sonido.papel();tablon(1)};$('lVis').onclick=()=>{Granja.lleva('verja');Sonido.miau(1);visita()};
 A.boton($('lTab'),Gatos.sobre(Gatos.lienzo(16,15),()=>{R(1,1,14,11,'#c08a4c');R(1,1,14,2,'#e04858');R(3,4,4,6,'#fff');R(8,4,5,5,'#ffe98a');R(2,12,2,3,'#c08a4c');R(12,12,2,3,'#c08a4c')}));
 
-return{marca,solar,vender,tablon,visita,misiones,
+return{marca,abreV:abre,pintaD,cuenta,tengo,bg,SALDO,hoy,cara,solar,vender,tablon,visita,misiones,
  // Lo que se abre al tocarlo en la granja
- abre(n){if(n==='tablon'){Sonido.papel();tablon(1);return true}if(n==='furgo'){Sonido.claxon();vender();return true}if(n==='venta'){Sonido.toc();solar();return true}if((n==='visita'||n==='verja')&&espera()){Sonido.miau(1);visita();return true}if(n==='visita'){Sonido.miau(1);Granja.contenta();return true}return false},
- entra(){repone();llega();ponla();marca()},
- tic(){const r=repone();llega();if(S.vis.dia&&S.vis.dia!==hoy()&&!$('lVis').hidden)ponla();if(vista==='tablon'&&D.open){if(r)tablon();else D.querySelectorAll('[data-esp]').forEach(e=>e.textContent=reloj(e.dataset.esp-Date.now()))}marca()},
+ abre(n){if(Corral.abre(n))return true;if(n==='tablon'){Sonido.papel();tablon(1);return true}if(n==='furgo'){Sonido.claxon();vender();return true}if(n==='venta'){Sonido.toc();solar();return true}if((n==='visita'||n==='verja')&&espera()){Sonido.miau(1);visita();return true}if(n==='visita'){Sonido.miau(1);Granja.contenta();return true}return false},
+ entra(){Corral.entra();repone();llega();ponla();marca()},
+ tic(){Corral.tic();const r=repone();llega();if(S.vis.dia&&S.vis.dia!==hoy()&&!$('lVis').hidden)ponla();if(vista==='tablon'&&D.open){if(r)tablon();else D.querySelectorAll('[data-esp]').forEach(e=>e.textContent=reloj(e.dataset.esp-Date.now()))}marca()},
  // Al cerrar la ventana, la furgoneta sale con lo vendido
  cierra(){vista='';if(salen){salen=0;setTimeout(()=>{if(Granja.reparte())Sonido.motor()},250)}}}
 })();
