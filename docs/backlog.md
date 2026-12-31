@@ -108,9 +108,11 @@ No se empieza una etapa sin cerrar la anterior. Las cuatro primeras forman la pr
 
 - **Temporadas (hecha).** Una por semana, de lunes a domingo, igual para todos: invierno, primavera, verano y otoño. Cambia la granja entera, la entrada, el espantapájaros y lo que cae del cielo. Cada una trae un cultivo que solo se siembra esa semana (bufandas, hierba gatera, polos de atún y calabazas con cara) y una meta: recoger 45 antes del lunes da 500 bigotes. La primera se anuncia al enviar el primer encargo.
 
+- **Adornos (hecha).** Veintiuno, entre losas de 10 bigotes y el tractor de la foto, que cuesta 8.000. Se compran con el botón de la maceta, se arrastran a cualquier sitio libre y se pueden girar, mover y guardar sin perder nada. El gato usa algunos por su cuenta. Los cuatro de temporada solo se consiguen con la meta de la semana.
+
 ## Más adelante
 
-- Más animales y construcciones, y adornos colocados a tu gusto (de Gabriel).
+- Más animales y construcciones (de Gabriel).
 - Recetas con lo que se produce.
 - Cultivos de luna, que solo crecen de noche.
 - Lluvia: todo crece más rápido y el gato trabaja con paraguas y de mal humor.

@@ -3,10 +3,10 @@ window.Campo=(()=>{
 const $=i=>document.getElementById(i),D=$('dlg'),C=Cultivos,CL='campomiau1',raiz=document.documentElement;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),mil=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.'),al=a=>a[Math.random()*a.length|0];
 /* ---- partida guardada ---- */
-const nueva=()=>({v:1,gato:{de:'mio',nombre:'',pelo:'#58b888',marca:'calcetines',ojos:'#ffd23f',lleva:{cab:'cordobes',cue:'panuelo'}},tiene:[],huertos:[{c:'ovillo',t:Date.now()-36e5,q:0},{c:'',t:0,q:0},{c:'',t:0,q:0}],cesta:{},total:0,big:0,alm:0,sems:{},rec:{},n:{},mis:{},tab:[],vis:{},q:{niv:0,t:0,cura:[]},g:{niv:0,t:0},alb:{},hall:{},pozo:{},siesta:null,tem:{},visto:0,pasos:{},aj:{musica:true,sonido:true,vibra:true}});
+const nueva=()=>({v:1,gato:{de:'mio',nombre:'',pelo:'#58b888',marca:'calcetines',ojos:'#ffd23f',lleva:{cab:'cordobes',cue:'panuelo'}},tiene:[],huertos:[{c:'ovillo',t:Date.now()-36e5,q:0},{c:'',t:0,q:0},{c:'',t:0,q:0}],cesta:{},total:0,big:0,alm:0,sems:{},rec:{},n:{},mis:{},tab:[],vis:{},q:{niv:0,t:0,cura:[]},g:{niv:0,t:0},alb:{},hall:{},pozo:{},siesta:null,tem:{},ador:[],desv:{},visto:0,pasos:{},aj:{musica:true,sonido:true,vibra:true}});
 // Lo que falte o venga mal se repone; lo que no se conoce se conserva
 const lee=()=>{const b=nueva();let t;try{t=localStorage.getItem(CL);if(!t)return b;const s=JSON.parse(t);if(!s||typeof s!=='object')throw 0;
-  const r={...b,...s,aj:{...b.aj,...s.aj},pasos:{...s.pasos},cesta:{...s.cesta},sems:{...s.sems},n:{...s.n},mis:{...s.mis},vis:{...s.vis},q:{...b.q,...s.q},g:{...b.g,...s.g},alb:{...s.alb},hall:{...s.hall},pozo:{...s.pozo},siesta:s.siesta?.t?s.siesta:null,tem:{...s.tem},tab:Array.isArray(s.tab)?s.tab:[],gato:s.gato?.de?s.gato:b.gato};
+  const r={...b,...s,aj:{...b.aj,...s.aj},pasos:{...s.pasos},cesta:{...s.cesta},sems:{...s.sems},n:{...s.n},mis:{...s.mis},vis:{...s.vis},q:{...b.q,...s.q},g:{...b.g,...s.g},alb:{...s.alb},hall:{...s.hall},pozo:{...s.pozo},siesta:s.siesta?.t?s.siesta:null,tem:{...s.tem},desv:{...s.desv},ador:Array.isArray(s.ador)?s.ador.filter(a=>a&&isFinite(a.x)&&isFinite(a.z)):[],tab:Array.isArray(s.tab)?s.tab:[],gato:s.gato?.de?s.gato:b.gato};
   r.huertos=(Array.isArray(s.huertos)&&s.huertos.length>=3?s.huertos:b.huertos).map(h=>C.CULTIVO[h?.c]?{...h,t:Math.min(+h.t||0,Date.now()),q:+h.q||0,x:C.CRUCE[h.x?.k]?h.x:undefined}:{c:'',t:0,q:0});r.total=+s.total||0;r.big=Math.max(0,+s.big||0);r.alm=+s.alm||0;
   // Partidas de la 0.1.1: las semillas ya descubiertas se conservan y lo recogido cuenta
   if(!s.sems)for(const c of C.ORDEN)if(C.CULTIVO[c].pide&&r.total>=C.CULTIVO[c].pide)r.sems[c]=1;r.rec=s.rec?{...s.rec}:{...r.cesta};return r}
@@ -32,7 +32,7 @@ const sacos=()=>{$('sacos').replaceChildren(...C.ORDEN.filter(c=>!C.CULTIVO[c].t
  const q=document.createElement('canvas');dib(c,q);const s=document.createElement('small');s.textContent=si?C.falta(k.min*6e4):'¿?';b.append(q,s);arrastra(b,c,si);return b}))};
 const vacios=()=>S.huertos.findIndex((h,i)=>!h.c);
 let bandeja=null;
-const mandos=()=>{const v=vacios()>=0;if(v!==bandeja){bandeja=v;raiz.classList.toggle('siembra',v);Granja.margen(v?140:0)}pista()};
+const mandos=()=>{if(window.Adornos?.activo){bandeja=null;return}const v=vacios()>=0;if(v!==bandeja){bandeja=v;raiz.classList.toggle('siembra',v);Granja.margen(v?140:0)}pista()};
 const siembra=(i,c)=>{const h=S.huertos[i];if(!h||h.c||!tiene(c))return false;S.huertos[i]={c,t:Date.now(),q:0};Rarezas.cruce(i);S.pasos.sembro=1;S.pasos['vio-'+c]=1;S.n.siembra=(S.n.siembra||0)+1;guarda();sel=c;elige=-1;Sonido.sembrar();Granja.siembra(i);luego();marcas();return true};
 // Los sacos no se rehacen con una semilla en la mano: se perdería el gesto
 let enMano=false;const luego=()=>setTimeout(()=>{if(!enMano){sacos();mandos()}},280);
@@ -71,11 +71,12 @@ const juego={S,
  madura(i){Sonido.listo();pista()},
  huerto(i){if(Rarezas.elige(i))return;const h=S.huertos[i];if(!h.c){elige=i;Sonido.toque();Granja.acude(i);return dice('Aquí cabe algo. Elige semilla.')}const k=C.CULTIVO[h.c];if(!C.maduro(h)){Sonido.brota();Granja.acude(i);dice(`${k.n}: quedan ${C.falta(C.tarda(h.c)-(Date.now()-h.t))}.`)}},
  mima(){S.n.mima=(S.n.mima||0)+1;Sonido.miau();Sonido.ronroneo(0,.45);if(S.siesta)return dice(al(['Cinco minutos más.','Estoy trabajando. Con los ojos cerrados.','Shh. Está saliendo algo.']));dice(al(['Vale. Un poco más.','Ahí. Justo ahí.','Estoy trabajando.','Con la otra mano también.','Prrr. No se lo cuentes a nadie.']))},
+ adorno:i=>Adornos.toca(i),usa:a=>Adornos.usa(a),
  solar(i){Sonido.toc();Negocio.solar(i)},
  pideSolar:()=>Rarezas.eligiendo,
  animal(k){Corral.animal(k)},
  cosa(n){if(Rarezas.abre(n)||Negocio.abre(n))return;Sonido[SUENA[n]]();const l=COSA[n],k=va[n]=((va[n]??-1)+1);if(n==='estanque'&&k===6){Granja.salePato();S.pasos.pato=1;guarda();Sonido.pato(0,.3);return dice('Ha salido un pato de goma. No preguntes.')}dice(l[k%l.length])},
- dice:()=>!S.siesta&&performance.now()>hasta+4e3&&dice(al(SUELTO())),
+ dice:()=>!S.siesta&&!Adornos.activo&&performance.now()>hasta+4e3&&dice(al(SUELTO())),
  globo(x,y){if(!G.classList.contains('v'))return;if(performance.now()>hasta){G.classList.remove('v');return}const w=G.offsetWidth,W=innerWidth,l=Math.max(12,Math.min(W-w-12,x-w/2)),t=Math.max(78,y-G.offsetHeight-8);G.style.translate=`${Math.round(l)}px ${Math.round(t)}px`;G.style.setProperty('--dx',Math.max(-w/2+16,Math.min(w/2-16,x-l-w/2))+'px')},
  luz(l){Sonido.noche=Math.max(0,l-1);fachada(l)},suelta(){pista()}
 };
@@ -111,7 +112,7 @@ document.addEventListener('visibilitychange',()=>{const o=document.hidden;Sonido
 
 const API={S,pintaE,pista,mil,al,dib,copia,boton,dice,hay,cabe,tiene,cobra,paga,saldo,marcas,sacos,mandos,regala(c){S.sems[c]=1;listo.push(c);guarda();if(!D.open)setTimeout(regalo,300)},guarda,esc,ventana,cierra,juego,get job(){return job},version:'',
  // Botón Atrás: cierra la ventana, luego vuelve a la entrada y luego sale
- atras(){if(D.open){cierra();return true}if(raiz.dataset.v==='granja'){entrada();return true}return false},
+ atras(){if(D.open){cierra();return true}if(Adornos.atras())return true;if(raiz.dataset.v==='granja'){entrada();return true}return false},
  // Para pruebas: adelanta el reloj de los cultivos
  _pasa(ms){for(const h of S.huertos)if(h.c)h.t-=ms;guarda()}};
 const TEM=C.temporada().k;const u=new URLSearchParams(location.search).get('luz');if(u!==null)juego.fuerzaLuz=+u;

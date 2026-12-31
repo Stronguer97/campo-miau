@@ -57,5 +57,5 @@ return{cruce,sale,marca,album,pozo,despierta,echa,
  elige(i){if(!elig)return false;echa(i);return true},
  abre(n){if(n==='pozo'){Sonido.eco();pozo();return true}if(n==='espanta'){espanta();return true}return false},
  entra(){elig=false;Granja.marcaHuertos(false);if(S.siesta){if(S.siesta.t>Date.now())S.siesta.t=Date.now();if(!S.huertos[S.siesta.i])S.siesta.i=0;Granja.siesta(S.siesta.i,1)}marca()},
- tic(){if(S.siesta&&S.siesta.t+DUERME<=Date.now()&&!D.open)despierta();marca();final()}}
+ tic(){if(Adornos.activo)return;if(S.siesta&&S.siesta.t+DUERME<=Date.now()&&!D.open)despierta();marca();final()}}
 })();

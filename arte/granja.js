@@ -96,8 +96,8 @@ const seg=(X,Z,a,b,c,d,r)=>{const L=(c-a)**2+(d-b)**2,t=Math.max(0,Math.min(1,((
 const piso=(c,w,d)=>{pon(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({map:tx(c,false)}),0,0,0,{c:false}).rotation.x=-Math.PI/2};
 const fondo=(x,y,z,w,h)=>{const e=pon(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx(ciudad(w/PXM/1.05|0,h*cf/PXM/1.05|0),false)}),x,y+h/2,z,{c:false});e.rotation.y=YAW;e.receiveShadow=false};
 { // luz general
- esc.add(new THREE.HemisphereLight(NOCHE?'#6a68d8':TARDE?'#ffb8a0':'#e8f0ff',NOCHE?'#2a1450':TARDE?'#7a4a90':'#9a80b8',NOCHE?2.1:TARDE?1.8:2));
- const s=new THREE.DirectionalLight(NOCHE?'#7a90ff':TARDE?'#ff9a50':'#fff0c8',NOCHE?1.1:2.5);s.position.copy(new THREE.Vector3(...(TARDE?[-14,10,8]:[-9,15,7])).applyAxisAngle(new THREE.Vector3(0,1,0),YAW).multiplyScalar(2));s.castShadow=true;s.shadow.mapSize.set(4096,4096);s.shadow.radius=2.5;const c=s.shadow.camera;c.left=c.bottom=-19;c.right=c.top=19;c.far=90;s.shadow.bias=-.0006;s.shadow.normalBias=.03;s.shadow.intensity=.75;esc.add(s)}
+ esc.add(new THREE.HemisphereLight(NOCHE?'#6a68d8':TARDE?(INV?'#c8c0ff':'#ffb8a0'):'#e8f0ff',NOCHE?'#2a1450':TARDE?(INV?'#8a78d0':'#7a4a90'):'#9a80b8',NOCHE?2.1:TARDE?1.8:2));
+ const s=new THREE.DirectionalLight(NOCHE?'#7a90ff':TARDE?(INV?'#ff9cb0':'#ff9a50'):'#fff0c8',NOCHE?1.1:2.5);s.position.copy(new THREE.Vector3(...(TARDE?[-14,10,8]:[-9,15,7])).applyAxisAngle(new THREE.Vector3(0,1,0),YAW).multiplyScalar(2));s.castShadow=true;s.shadow.mapSize.set(4096,4096);s.shadow.radius=2.5;const c=s.shadow.camera;c.left=c.bottom=-19;c.right=c.top=19;c.far=90;s.shadow.bias=-.0006;s.shadow.normalBias=.03;s.shadow.intensity=.75;esc.add(s)}
 const R3=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R3.setPixelRatio(K);R3.setClearColor(0,0);R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
 const camara=(W,H,x0,y0)=>{const c=new THREE.OrthographicCamera(-x0/U,(W-x0)/U,y0/U,(y0-H)/U,.1,200);c.position.set(Math.sin(YAW)*cf*70,sf*70,Math.cos(YAW)*cf*70);c.lookAt(0,0,0);c.updateMatrixWorld();return c};
 const fuera={};
@@ -151,12 +151,14 @@ if(ENT){
  mueble('valla4',[-6.2,-2.38,-6,.4],()=>valla(-6.1,-2.4,-6.1,.4),{solo:'hecho'});mueble('valla5',[-8.4,.42,-6.05,.6],()=>valla(-8.3,.5,-6.1,.5),{solo:'hecho'});
  {const x0=-4.35,x1=4.5,z0=-3,z1=3;[[x0,z0],[x1,z0],[x0,z1],[x1,z1]].forEach(([a,b],i)=>mueble('farol'+i,[a-.1,b-.1,a+.1,b+.1],()=>farol(a,b)));mueble('guir0',[x0,z0-.03,x1,z0+.03],()=>guirnalda(x0,z0,x1,z0));mueble('guir1',[x0-.03,z0,x0+.03,z1],()=>guirnalda(x0,z0,x0,z1))}
  estanque(8.2,2.3,1.5,1.25);
+ // fijo: lo que va pintado en el suelo y estorba para poner adornos (1 si es alto)
+ const fijo=[],planta=(a,b,h)=>fijo.push([+a.toFixed(2),+b.toFixed(2),h]);planta(-1.7,5.7,1);
  // árboles sueltos por donde pasa el gato, y el resto pegados al fondo
  [[-6.6,3.2],[8.6,-.6],[1.5,9.6],[7,5.4]].forEach(([a,b],i)=>mueble('arbol'+i,[a-.2,b-.2,a+.2,b+.2],()=>fig(i===1?S.pino:S.arbol,a,0,b)));
- [[-8.8,-13.6],[-6.4,-14.2],[-3.6,-13.4],[-1,-14.3],[2,-13.8],[4.8,-14.2],[7.6,-13.5],[-8.4,-9.5],[-5.6,-11],[-2.6,-10],[.6,-11.4],[3.6,-10.2],[6.6,-11],[8.8,-9.6],[-8.6,-6.6],[7.6,-7.6],[9.2,-5.4],[-7,-8.2],[8.4,3.4],[-8.8,5.8],[-9,1.6],[9,10.4],[6.8,12.6],[3.6,11.8],[8.8,14.4],[-8.8,10.6],[-6.2,12.6],[-3,14.2],[.4,13.6],[-8.6,15.4],[5.4,15.8],[-5,17],[2.2,17.2],[8.8,18.4],[-1.6,18.8],[-8.2,19.2]].sort((a,b)=>a[1]-b[1]).forEach(([a,b])=>{const w=P2(a,b);if(cam(...w)<-.5)fig(rnd()<.55?S.arbol:S.pino,w[0],0,w[1])});
- [[-4,10],[0,11.6],[5.4,9.8],[-7.2,8.4],[7.4,7.8],[-6,-4.6],[6.4,-8.8]].forEach(([a,b])=>{const w=P2(a,b);fig(S.mata,w[0],0,w[1])});
+ [[-8.8,-13.6],[-6.4,-14.2],[-3.6,-13.4],[-1,-14.3],[2,-13.8],[4.8,-14.2],[7.6,-13.5],[-8.4,-9.5],[-5.6,-11],[-2.6,-10],[.6,-11.4],[3.6,-10.2],[6.6,-11],[8.8,-9.6],[-8.6,-6.6],[7.6,-7.6],[9.2,-5.4],[-7,-8.2],[8.4,3.4],[-8.8,5.8],[-9,1.6],[9,10.4],[6.8,12.6],[3.6,11.8],[8.8,14.4],[-8.8,10.6],[-6.2,12.6],[-3,14.2],[.4,13.6],[-8.6,15.4],[5.4,15.8],[-5,17],[2.2,17.2],[8.8,18.4],[-1.6,18.8],[-8.2,19.2]].sort((a,b)=>a[1]-b[1]).forEach(([a,b])=>{const w=P2(a,b);if(cam(...w)<-.5)planta(...w,1),fig(rnd()<.55?S.arbol:S.pino,w[0],0,w[1])});
+ [[-4,10],[0,11.6],[5.4,9.8],[-7.2,8.4],[7.4,7.8],[-6,-4.6],[6.4,-8.8]].forEach(([a,b])=>{const w=P2(a,b);planta(...w,0);fig(S.mata,w[0],0,w[1])});
  // lo propio de cada temporada, por donde nadie pasa
- {const k=seg_('tulipan','girasol','calabaza','muneco'),L=INV?[[-1.7,5.7,1.1]]:[[-5.4,-7.2],[-1.3,-7.6],[-.9,-7.1],[6.9,-4.5],[7.4,-4.9],[9.6,.7],[10.2,1.2],[-9.4,3.9],[-8.8,4.2],[-1.9,5.9],[-1.3,5.6],[5.2,5.6],[5.8,5.9]];for(const[a,b,e]of L)fig(S[k],a,0,b,e||(k==='girasol'?.95:.85))}
+ {const k=seg_('tulipan','girasol','calabaza','muneco'),Q=[[-5.4,-7.2],[-1.3,-7.6],[-.9,-7.1],[6.9,-4.5],[7.4,-4.9],[9.6,.7],[10.2,1.2],[-9.4,3.9],[-8.8,4.2],[-1.9,5.9],[-1.3,5.6],[5.2,5.6],[5.8,5.9]],L=INV?[[-1.7,5.7,1.1]]:Q;Q.forEach(q=>planta(...q,0));for(const[a,b,e]of L)fig(S[k],a,0,b,e||(k==='girasol'?.95:.85))}
  const c=camara(W,H,X0,Y0);esc.updateMatrixWorld(true);
  foto('suelo',c,[W,H],[0,0,W,H],true);
  for(const m of M){const b=new THREE.Box3(),X=[],Y=[];todo.filter(e=>e.userData.capa===m.n).forEach(e=>b.expandByObject(e,true));for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const p=pr(x,y,z);X.push(p[0]);Y.push(p[1])}
@@ -164,5 +166,5 @@ if(ENT){
  // Trozos de suelo con la sombra de lo construido, para ponerlos encima al construir
  estado='hecho';const paja=pon(new THREE.PlaneGeometry(2,2.8),m_('paja'),-7.2,.02,-1,{c:false});paja.rotation.x=-Math.PI/2;paja.material=paja.userData.m;todo[todo.length-1].userData.solo='hecho';
  for(const[n,c0]of[['suelo_q',[540,330,220,280]],['suelo_g',[100,320,200,180]]]){M.push({n,k:1,solo:'hecho',b:[0,0,0,0],c:c0});foto('suelo',c,[W,H],c0,true,n)}
- window.capas=fuera;window.medidas={u:U,sf:+sf.toFixed(5),cf:+cf.toFixed(5),x0:X0,y0:Y0,w:W,h:H,huertos:hue,luces:LUCES.map(([x,y,z,k])=>[...pr(x,y,z).map(Math.round),k]),estanque:[...pr(8.2,0,2.3).map(Math.round)],humo:pr(-2.95,3.5,-6.55).map(Math.round),muebles:M};
+ window.capas=fuera;window.medidas={u:U,sf:+sf.toFixed(5),cf:+cf.toFixed(5),x0:X0,y0:Y0,w:W,h:H,huertos:hue,luces:LUCES.map(([x,y,z,k])=>[...pr(x,y,z).map(Math.round),k]),estanque:[...pr(8.2,0,2.3).map(Math.round)],fijo,humo:pr(-2.95,3.5,-6.55).map(Math.round),muebles:M};
 }
