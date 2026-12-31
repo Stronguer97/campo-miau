@@ -5,7 +5,7 @@ const d=(w,h,f)=>Gatos.sobre(Gatos.lienzo(w,h),()=>layer(f,'#0b0722',w,h));
 const dia=(d=new Date())=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 
 /* ---- lo que hoy se paga mejor ---- */
-const FIJOS=[...C.ORDEN.filter(c=>!C.CULTIVO[c].tem&&!C.CULTIVO[c].luna),...Object.keys(C.PRODUCTO)];
+const FIJOS=[...C.ORDEN.filter(c=>!C.CULTIVO[c].tem&&!C.CULTIVO[c].luna&&!C.CULTIVO[c].oc),...Object.keys(C.PRODUCTO)];
 const oferta=(mas=0)=>{const n=dia()+mas,l=FIJOS.map((c,i)=>[c,C.az(n*7.13+i*3.7)]).filter(([c])=>A.tiene(c)).sort((a,b)=>a[1]-b[1]);return l.length>2?[l[0][0],l[1][0]]:[]};
 
 /* ---- el pez ---- */
@@ -30,12 +30,12 @@ const BUZON=d(26,42,()=>{R(11,20,4,21,'#7a4424');R(11,20,1,21,'#9a5c30');E(13,10
 const SOBREC=d(30,24,()=>{R(2,3,26,18,'#fff6e0');P([[2,3],[28,3],[15,14]],'#e8d0a8');R(12,8,2,2,'#8a5cd8');R(14,6,4,2,'#8a5cd8');R(17,8,2,3,'#8a5cd8');R(14,11,3,2,'#8a5cd8');R(14,14,3,2,'#8a5cd8')});
 const cartas=()=>{const e=S.sob;if(!(S.n.envia>=2))return;const h=dia();if(!e.dia){e.dia=h;e.n=1;A.guarda()}else if(e.dia<h){e.n=Math.min(3,(e.n||0)+h-e.dia);e.dia=h;A.guarda()}};
 // Lo que sale de un sobre: cada planta, una cosa. Casi todo corriente, algo bueno y, de vez en cuando, un disparate
-const sorteo=()=>{const co=C.ORDEN.filter(c=>(C.CULTIVO[c].tem||A.tiene(c))&&!C.CULTIVO[c].luna),pr=Object.keys(C.PRODUCTO).filter(c=>c!=='trufa'),cr=Object.keys(C.CRUCE);return Array.from({length:9},()=>{const r=Math.random();return r<.62?al(co):r<.88?al(pr):r<.95?al(['trufa','luna']):al(cr)})};
+const sorteo=()=>{const co=C.ORDEN.filter(c=>(C.CULTIVO[c].tem||A.tiene(c))&&!C.CULTIVO[c].luna&&!C.CULTIVO[c].oc),pr=Object.keys(C.PRODUCTO).filter(c=>c!=='trufa'),cr=Object.keys(C.CRUCE);return Array.from({length:9},()=>{const r=Math.random();return r<.62?al(co):r<.88?al(pr):r<.95?al(['trufa','luna']):al(cr)})};
 const buzon=()=>{const e=S.sob,n=e.n||0,i=S.huertos.findIndex(h=>!h.c);N().abreV('buzon',`<h2 id="dt">Sobre sin etiqueta</h2><div class="cerca"><canvas id="cz"></canvas></div><p>${n?al(V.SOBRES):'No hay más por hoy. Mañana traen otro, y si no vienes, te los guardan. Hasta tres.'}</p>${n?`<p>${n===1?'Tienes un sobre':`Tienes ${n} sobres`}. Cada planta será una cosa distinta, y tardan media hora.</p>${i<0?'<p class="falta">No tienes ningún huerto libre.</p>':''}<button class="px oro mid" id="siem"${i<0?' disabled':''}>Sembrarlo a ver qué sale</button>`:'<button class="px oro mid" data-x>Hasta mañana</button>'}`);A.copia(n?SOBREC:BUZON,$('cz'));
  if(n)$('siem').onclick=()=>{const j=S.huertos.findIndex(h=>!h.c);if(j<0||!e.n)return;e.n--;S.huertos[j]={c:'sobre',t:Date.now(),q:0,m:sorteo()};S.n.siembra=(S.n.siembra||0)+1;S.n.sobre=(S.n.sobre||0)+1;A.guarda();A.cierra();Sonido.papel();Sonido.sembrar();Granja.mira(j);Granja.siembra(j);A.mandos();A.marcas()}};
 
 const pon=()=>{hue();cartas();Granja.asoma(S.n.envia>=3?ASOMA:null);Granja.buzon(S.n.envia>=2?(S.sob.n?BUZONL:BUZON):null)};
-return{oferta,pon,dia,
+return{oferta,pon,dia,PEZ,
  abre(n){if(n==='pez'){Sonido.agua();pez();return true}if(n==='huella'){pista();return true}if(n==='buzon'){Sonido.papel();buzon();return true}return false},
  // Para el álbum
  caso:()=>S.hue.n?V.CASO.slice(0,S.hue.n):[],CASO,

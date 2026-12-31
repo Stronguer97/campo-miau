@@ -77,7 +77,7 @@ const misiones=()=>{const mt=metaT(),l=[...(mt?[mt]:[]),...vivas()],n=V.MISION.f
  D.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m==='tem'?mt:V.MISION.find(m=>m.id===b.dataset.m);cobraM(m);if(!m.sem&&!m.tem)misiones()})};
 let antes='';
 const marca=()=>{const mt=metaT(),l=[...vivas(),...(mt?[mt]:[])],m=l.find(hecha)||l[0],b=$('hMis');b.hidden=!m;if(m){const ok=hecha(m),v=Math.min(m.n(S),m.de);b.classList.toggle('lista',ok);b.querySelector('span').textContent=ok?`¡Hecho! Cobra ${m.sem?'tu semilla':bg(m.big)}`:m.t;b.querySelector('em').textContent=ok?'':`${mil(v)}/${mil(m.de)}`;b.querySelector('b').style.width=(ok?100:v/m.de*100)+'%';if(ok&&antes!==m.id&&document.documentElement.dataset.v==='granja')Sonido.aviso();antes=ok?m.id:''}
- const k=S.tab.filter(listo).length;$('lTab').classList.toggle('punto',k>0);Granja.avisa('tablon',k>0);Granja.avisa('verja',!!espera());Corral.marca();Obrador.marca();Misterios.marca();Rarezas.marca()};
+ const k=S.tab.filter(listo).length;$('lTab').classList.toggle('punto',k>0);Granja.avisa('tablon',k>0);Granja.avisa('verja',!!espera());Corral.marca();Obrador.marca();Misterios.marca();Feria.marca();Rarezas.marca()};
 $('hMis').onclick=()=>{const mt=metaT(),m=[...vivas(),...(mt?[mt]:[])].find(hecha);if(m)return cobraM(m);Sonido.toque();misiones()};
 $('hBig').onclick=$('hCes').onclick=()=>{Sonido.toque();vender()};$('lTab').onclick=()=>{Sonido.papel();tablon(1)};$('lVis').onclick=()=>{Granja.lleva('verja');Sonido.miau(1);visita()};
 A.boton($('lTab'),Gatos.sobre(Gatos.lienzo(16,15),()=>{R(1,1,14,11,'#c08a4c');R(1,1,14,2,'#e04858');R(3,4,4,6,'#fff');R(8,4,5,5,'#ffe98a');R(2,12,2,3,'#c08a4c');R(12,12,2,3,'#c08a4c')}));
@@ -85,8 +85,8 @@ A.boton($('lTab'),Gatos.sobre(Gatos.lienzo(16,15),()=>{R(1,1,14,11,'#c08a4c');R(
 return{valeHoy,marca,abreV:abre,pintaD,cuenta,tengo,bg,SALDO,hoy,cara,solar,vender,tablon,visita,misiones,
  // Lo que se abre al tocarlo en la granja
  abre(n){if(Corral.abre(n)||Obrador.abre(n))return true;if(n==='tablon'){Sonido.papel();tablon(1);return true}if(n==='furgo'){Sonido.claxon();vender();return true}if(n==='venta'){Sonido.toc();solar();return true}if((n==='visita'||n==='verja')&&espera()){Sonido.miau(1);visita();return true}if(n==='visita'){Sonido.miau(1);Granja.contenta();return true}return false},
- entra(){Corral.entra();Obrador.entra();Misterios.entra();repone();llega();ponla();marca()},
- tic(){Corral.tic();Obrador.tic();Misterios.tic();cambiaT();const r=repone();llega();if(S.vis.dia&&S.vis.dia!==hoy()&&!$('lVis').hidden)ponla();if(vista==='tablon'&&D.open){if(r)tablon();else D.querySelectorAll('[data-esp]').forEach(e=>e.textContent=reloj(e.dataset.esp-Date.now()))}marca()},
+ entra(){Corral.entra();Obrador.entra();Misterios.entra();Feria.entra();repone();llega();ponla();marca()},
+ tic(){Corral.tic();Obrador.tic();Misterios.tic();Feria.tic();cambiaT();const r=repone();llega();if(S.vis.dia&&S.vis.dia!==hoy()&&!$('lVis').hidden)ponla();if(vista==='tablon'&&D.open){if(r)tablon();else D.querySelectorAll('[data-esp]').forEach(e=>e.textContent=reloj(e.dataset.esp-Date.now()))}marca()},
  // Al cerrar la ventana, la furgoneta sale con lo vendido
  cierra(){vista='';if(salen){salen=0;setTimeout(()=>{if(Granja.reparte())Sonido.motor()},250)}}}
 })();

@@ -39,6 +39,7 @@ const S={
  bufanda(t,n){for(let i=0;i<5;i++)soplo(t+i*.022,.03,.12,900+i*350,700+i*350,{eco:0});nota(sube(n),t+.03,.12,.14,{w:'triangle'})},
  cesta(t,n=0){nota(300+Math.min(n,20)*12,t,.05,.1,{f:200,eco:0});soplo(t,.02,.08,1500,900,{eco:0})},
  semilla(t){[523,659,784,1047,1319].forEach((f,i)=>{campana(f,t+i*.085,.1,.5);nota(f/2,t+i*.085,.16,.05,{w:'square'})});[523,659,784].forEach(f=>campana(f,t+.45,.055,1.4))},
+ redoble(t){for(let i=0;i<22;i++)soplo(t+i*.03,.03,.12+i*.008,900,500,{eco:0});nota(110,t+.7,.2,.4,{f:60})},
  // cosas que tocar
  puerta(t){for(const k of[0,.15,.3])nota(160,t+k,.06,.45,{f:90,eco:1})},
  claxon(t){for(const k of[0,.2])for(const f of[330,415])nota(f,t+k,.13,.12,{w:'square'})},

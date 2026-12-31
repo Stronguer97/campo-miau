@@ -36,7 +36,7 @@ const ACERTIJO=[
  ['Se me ha deshecho el jersey. No tengo jersey.','ovillo punto'],['Algo blandito. Estoy pasando una época.','ovillo'],['Algo con lo que salir en una boda sin ir vestido.','cascabel'],
  ['Quiero manchar una camisa que no es mía.','tomate'],['Algo donde meterme cuando llaman a la puerta.','caja'],['Algo con espinas, pero cariñoso.','sardina'],['Algo que se enrede. Tengo la tarde libre.','ovillo'],
  ['Algo blanco que no sea mi conciencia.','leche huevo'],['Algo que huela fatal y cueste caro.','queso'],['Algo que se rompa si me río.','huevo'],['Un desayuno. Sin cocinar, que mancha.','leche queso tomate'],['Algo con agujeros. Para mirar por ellos.','queso'],
- ['Algo que me haga ver doble. Con receta.','gatera'],['Algo frío. Estoy hecho un flan y no es temporada.','polo'],['Alguien que me mire fijamente mientras ceno.','calabaza'],['Algo largo que no sea una conversación.','bufanda'],['Tengo el cuello al aire y el orgullo también.','bufanda'],['Algo que tiemble más que yo.','flan'],['Algo del cielo para mojar en leche.','luna'],['Algo dulce que pique si lo robas.','miel'],['Algo que lleve cebolla y discusión.','tortilla'],['Algo feo, negro y carísimo. No hablo de mi cuñado.','trufa'],['Algo que haya vivido bajo tierra y no se queje.','patata trufa'],['Un plato de cuchara, que me lo recomiendan.','gazpacho crema caldo']
+ ['Algo que me haga ver doble. Con receta.','gatera'],['Algo frío. Estoy hecho un flan y no es temporada.','polo'],['Alguien que me mire fijamente mientras ceno.','calabaza'],['Algo largo que no sea una conversación.','bufanda'],['Tengo el cuello al aire y el orgullo también.','bufanda'],['Algo que tiemble más que yo.','flan'],['Algo del cielo para mojar en leche.','luna'],['Algo para leer de noche sin gastar luz.','seta'],['Algo dulce que pique si lo robas.','miel'],['Algo que lleve cebolla y discusión.','tortilla'],['Algo feo, negro y carísimo. No hablo de mi cuñado.','trufa'],['Algo que haya vivido bajo tierra y no se queje.','patata trufa'],['Un plato de cuchara, que me lo recomiendan.','gazpacho crema caldo']
 ].map(([t,v])=>({t,vale:v.split(' ')}));
 const NO=['Frío, frío.','De eso ya tengo. Y no me gusta.','Casi. Por la otra punta.','¿Me ves cara de querer eso?','No. Pero gracias por intentarlo mal.','Eso se lo das a Eusebio.'];
 
@@ -84,6 +84,8 @@ const MISION=[
  {id:'huerto6',t:'Compra el sexto huerto',de:6,n:S=>S.huertos.length,big:300},
  {id:'adorno12',t:'Ten 12 adornos puestos',de:12,n:S=>S.ador.length,big:400},
  {id:'caso',t:'Resuelve el caso de las huellas',de:7,n:cue('huella'),big:500},
+ {id:'feria1',t:'Preséntate a la feria',de:1,n:cue('feria'),big:200},
+ {id:'feria3',t:'Gana la feria',de:1,n:S=>S.fer.oro||0,big:600},
  {id:'luna',t:'Envía 40 encargos',de:40,n:cue('envia'),sem:'luna'},
  {id:'lunas',t:'Recoge 18 medias lunas',de:18,n:rec('luna'),big:800},
  {id:'rico',t:'Gana 10.000 bigotes en total',de:1e4,n:cue('ganado'),big:1000}
