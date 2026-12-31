@@ -2,4 +2,8 @@
 
 Una granja de gatos: siembras, crías animales y sirves pedidos. Del género de las granjas de móvil. App de Android sin conexión, sin anuncios y sin dinero real. Comparte mundo con [Casino Sinblanca](https://github.com/Stronguer97/casino-sinblanca).
 
-Todavía está empezando: no hay ninguna versión para instalar.
+## Instalar
+
+Desde el móvil Android, abre la [última versión](https://github.com/Stronguer97/campo-miau/releases/latest) y descarga `campo-miau.apk`. Después, el propio juego avisa cuando hay una nueva.
+
+Ya se puede sembrar y cosechar. Los encargos, los animales y lo demás van llegando por etapas: están en el [plan](docs/backlog.md).

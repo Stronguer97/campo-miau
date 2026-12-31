@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" data-v="entrada"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Campo Miau</title>
+<link href="fonts.css" rel="stylesheet"><link href="campo.css" rel="stylesheet">
+</head><body>
+<section id="entrada" aria-label="Entrada de la granja">
+<div id="verja" aria-hidden="true"><i data-l="dia"></i><i data-l="tarde"></i><i data-l="noche"></i></div>
+<h1 class="oculto">Campo Miau</h1>
+<button id="eGato" aria-label="Saludar al gato"><canvas width="44" height="54"></canvas></button>
+<button id="eSnd" class="px chico" aria-label="Sonido" aria-pressed="true"></button>
+<div id="puerta"><button id="eIn" class="px oro" disabled>Entrar</button>
+<div class="dos"><button id="eNew" class="px">Novedades</button><button id="eUp" class="px"><i></i><span role="status">Actualizar</span></button></div></div>
+</section>
+<section id="juego" aria-label="La granja" inert>
+<div id="lienzo" aria-hidden="true"></div>
+<header id="hud"><button id="hAj" class="px chico" aria-label="Ajustes"></button>
+<button id="hSem" class="marca" aria-label="Próxima semilla"><canvas width="28" height="28"></canvas><span></span><i><b></b></i></button>
+<button id="hCes" class="marca" aria-label="Cesta"><canvas width="24" height="22"></canvas><b>0</b></button></header>
+<div id="globo" class="globo" role="status"></div>
+<p id="pista" role="status"></p>
+<div id="semillas"><h2>Arrastra una semilla a la tierra</h2><div id="sacos"></div></div>
+</section>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script src="pixi.min.js"></script><script src="dibujos-universo.js"></script><script src="cultivos.js"></script><script src="sonido.js"></script><script src="granja.js"></script><script src="juego.js"></script><script src="novedades.js"></script>
+</body></html>

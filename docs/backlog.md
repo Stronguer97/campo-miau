@@ -1,6 +1,6 @@
 # Campo Miau: plan, etapas e ideas
 
-**Estado (31-12-2026): definido y sin programar.** Gabriel ha aprobado la idea, la primera versión y las pantallas. Falta su visto bueno a las etapas. **No se programa hasta que diga "arrancamos".**
+**Estado (31-12-2026): etapa 1 hecha.** Gabriel ha dicho que se programe y la clave de firma está puesta. Falta que la pruebe en el móvil y diga si recoger da gusto. La etapa 2 no se empieza hasta entonces.
 
 ## La idea
 
@@ -61,17 +61,23 @@ Está en el límite de tamaño. Si algo se alarga, lo primero que se quita es la
 - **Primeros 10 minutos:** abres la cuarta parcela, contratas a las ratas, vendes un queso y sale un cruce sin buscarlo. Al irte, eliges la siesta.
 - **Al cabo de una semana:** 6 parcelas, los dos animales y casi todo el álbum, con dos o tres ratos al día. Es un cálculo por comprobar jugando.
 
-## Etapas (propuesta, sin aprobar)
+## Etapas
 
 No se empieza una etapa sin cerrar la anterior. Las cuatro primeras forman la primera versión, y al acabar cada una hay algo que probar en el móvil.
 
-1. **Sembrar y cosechar.** La granja en diagonal con sus tres luces y el mapa que se mueve, 3 parcelas, los 5 cultivos y sus esperas, la cosecha de una pasada y la partida guardada. Lleva ya la pantalla de entrada con Novedades y Actualizar. *Se comprueba si recoger da gusto.*
+1. **Sembrar y cosechar (hecha).** La granja en diagonal con sus tres luces y el mapa que se mueve, 3 parcelas, los 5 cultivos y sus esperas, la cosecha de una pasada y la partida guardada. Lleva ya la pantalla de entrada con Novedades y Actualizar. *Se comprueba si recoger da gusto.*
 2. **Encargos y bigotes.** Tablón, venta, almacén, misiones, las parcelas de la 4 a la 6 y la visita en la verja. *Se comprueba si apetece seguir.*
 3. **Ratas y gallinas.** Quesería y gallinero, queso, leche y huevos, las peticiones de las ratas y la encargada. *Se comprueba si hacen gracia.*
 4. **Lo que nos hace distintos.** Cruces y álbum, la siesta, el espantapájaros, el pozo, elegir tu gato, el comienzo con la foto y el aviso diario. *Cierra la primera versión.*
 5. **Crecer,** de una cosa en una cosa, con lo que elija Gabriel de "Más adelante".
 
-**Antes de publicar la etapa 1:** Gabriel tiene que poner la clave de firma en el secreto `FIRMA`. Ver `CLAUDE.md`.
+### Cómo quedó la etapa 1
+
+- Esperas: tomates 1 min, ovillos 3 min, sardinas 20 min, cascabeles 2 h y cajas 6 h. Caben 9 plantas por parcela, salvo las cajas, que son 4.
+- Se empieza con tomates y ovillos. Las otras semillas llegan al recoger 27, 72 y 126 cosas en total. Es provisional: en la etapa 2 puede pasar a las misiones.
+- Lo recogido se guarda en la cesta, sin límite. Venderlo es de la etapa 2.
+- El gato es el menta para todos hasta la etapa 4. La quesería y el gallinero solo tienen su cartel.
+- El espantapájaros, el pozo, el estanque y la furgoneta ya responden al tocarlos, pero sin sus secretos.
 
 ## Más adelante
 

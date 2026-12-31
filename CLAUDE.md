@@ -7,7 +7,7 @@ Una granja de gatos: siembras, crías animales y sirves pedidos. Del género de 
 1. Lee `universo.md` y `juegos.md` del repositorio privado `universo-sinblanca`, en su rama predeterminada, y mira sus imágenes. Ahí están el mundo, los personajes, el estilo y qué es de cada juego. Si no lo tienes a mano, pide a Gabriel que lo añada al proyecto: no te lo inventes.
 2. Lee `docs/backlog.md`: qué está decidido, etapas, alcance e ideas.
 
-Este juego sigue la guía del universo en su commit `7eafc61` (30-12-2026).
+Este juego sigue la guía del universo en su commit `2305b29` (31-12-2026).
 
 ## Reglas
 
@@ -17,7 +17,7 @@ Este juego sigue la guía del universo en su commit `7eafc61` (30-12-2026).
 - El gato del jugador usa desde el primer día el formato del apartado 7 de `universo.md`.
 - Identificador de la app: `com.stronguer97.campomiau`. Clave de guardado: `campomiau1`. No cambiarlos una vez publicada la primera versión: se perderían las partidas.
 - Este repositorio es público, porque la app se actualiza desde él. No subas aquí nada privado, ni copies la guía del universo, ni guardes la clave de firma.
-- Se firma con la misma clave que el casino. Va en el secreto `FIRMA` del repositorio: antes de publicar la primera versión, pide a Gabriel que la ponga en https://github.com/Stronguer97/campo-miau/settings/secrets/actions/new. Nunca la pidas por el chat.
+- Se firma con la misma clave que el casino. Está en el secreto `FIRMA` del repositorio. Nunca la pidas por el chat.
 - Nunca dinero real, anuncios ni marcas reales.
 
 ## Cómo trabajar con Gabriel
@@ -27,3 +27,11 @@ Este juego sigue la guía del universo en su commit `7eafc61` (30-12-2026).
 - Pregunta todo junto al principio. Con el visto bueno a una etapa, avanza sin parar a preguntar en cada paso.
 - Una etapa cada vez. Si pide algo de otra etapa, apúntalo en el backlog y recuérdaselo.
 - De la técnica del casino (Capacitor, PixiJS, APK con GitHub Actions y botón Actualizar) se puede copiar lo que sirva: su repositorio es público.
+
+## Cómo está hecho
+
+- `www/` es el juego entero, sin compilar: `granja.js` (mapa, gestos, gato), `cultivos.js` (esperas y dibujos de cada cultivo), `juego.js` (partida y ventanas), `sonido.js` y `novedades.js` (historial y actualización).
+- `www/img/` no se edita a mano: sale de la escena 3D de `arte/` con `sh arte/generar.sh`. El icono, con `node arte/icono.js`.
+- Prueba antes de publicar: `node pruebas/juego.js [carpeta para capturas]`. Mira también las capturas.
+- `?luz=0`, `1` o `2` en la dirección fuerza día, atardecer o noche.
+- Al llegar algo a `main` se publica una versión, salvo que solo cambien documentos, `arte/` o `pruebas/`. **Las novedades que lee Gabriel son el mensaje del commit:** fusiona con squash y escríbelo para quien juega.
