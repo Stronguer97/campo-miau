@@ -3,16 +3,16 @@ window.Campo=(()=>{
 const $=i=>document.getElementById(i),D=$('dlg'),C=Cultivos,CL='campomiau1',raiz=document.documentElement;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),mil=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.'),al=a=>a[Math.random()*a.length|0];
 /* ---- partida guardada ---- */
-const nueva=()=>({v:1,gato:{de:'mio',nombre:'',pelo:'#58b888',marca:'calcetines',ojos:'#ffd23f',lleva:{cab:'cordobes',cue:'panuelo'}},tiene:[],huertos:[{c:'ovillo',t:Date.now()-36e5,q:0},{c:'',t:0,q:0},{c:'',t:0,q:0}],cesta:{},total:0,big:0,alm:0,sems:{},rec:{},n:{},mis:{},tab:[],vis:{},q:{niv:0,t:0,cura:[]},g:{niv:0,t:0},visto:0,pasos:{},aj:{musica:true,sonido:true,vibra:true}});
+const nueva=()=>({v:1,gato:{de:'mio',nombre:'',pelo:'#58b888',marca:'calcetines',ojos:'#ffd23f',lleva:{cab:'cordobes',cue:'panuelo'}},tiene:[],huertos:[{c:'ovillo',t:Date.now()-36e5,q:0},{c:'',t:0,q:0},{c:'',t:0,q:0}],cesta:{},total:0,big:0,alm:0,sems:{},rec:{},n:{},mis:{},tab:[],vis:{},q:{niv:0,t:0,cura:[]},g:{niv:0,t:0},alb:{},hall:{},pozo:{},siesta:null,visto:0,pasos:{},aj:{musica:true,sonido:true,vibra:true}});
 // Lo que falte o venga mal se repone; lo que no se conoce se conserva
 const lee=()=>{const b=nueva();let t;try{t=localStorage.getItem(CL);if(!t)return b;const s=JSON.parse(t);if(!s||typeof s!=='object')throw 0;
-  const r={...b,...s,aj:{...b.aj,...s.aj},pasos:{...s.pasos},cesta:{...s.cesta},sems:{...s.sems},n:{...s.n},mis:{...s.mis},vis:{...s.vis},q:{...b.q,...s.q},g:{...b.g,...s.g},tab:Array.isArray(s.tab)?s.tab:[],gato:s.gato?.de?s.gato:b.gato};
-  r.huertos=(Array.isArray(s.huertos)&&s.huertos.length>=3?s.huertos:b.huertos).map(h=>C.CULTIVO[h?.c]?{...h,t:Math.min(+h.t||0,Date.now()),q:+h.q||0}:{c:'',t:0,q:0});r.total=+s.total||0;r.big=Math.max(0,+s.big||0);r.alm=+s.alm||0;
+  const r={...b,...s,aj:{...b.aj,...s.aj},pasos:{...s.pasos},cesta:{...s.cesta},sems:{...s.sems},n:{...s.n},mis:{...s.mis},vis:{...s.vis},q:{...b.q,...s.q},g:{...b.g,...s.g},alb:{...s.alb},hall:{...s.hall},pozo:{...s.pozo},siesta:s.siesta?.t?s.siesta:null,tab:Array.isArray(s.tab)?s.tab:[],gato:s.gato?.de?s.gato:b.gato};
+  r.huertos=(Array.isArray(s.huertos)&&s.huertos.length>=3?s.huertos:b.huertos).map(h=>C.CULTIVO[h?.c]?{...h,t:Math.min(+h.t||0,Date.now()),q:+h.q||0,x:C.CRUCE[h.x?.k]?h.x:undefined}:{c:'',t:0,q:0});r.total=+s.total||0;r.big=Math.max(0,+s.big||0);r.alm=+s.alm||0;
   // Partidas de la 0.1.1: las semillas ya descubiertas se conservan y lo recogido cuenta
   if(!s.sems)for(const c of C.ORDEN)if(C.CULTIVO[c].pide&&r.total>=C.CULTIVO[c].pide)r.sems[c]=1;r.rec=s.rec?{...s.rec}:{...r.cesta};return r}
  catch{try{localStorage.setItem(CL+'-rota',t)}catch{}return b}};
 const S=lee();const guarda=()=>{try{localStorage.setItem(CL,JSON.stringify(S))}catch{}};
-const tiene=c=>C.PRODUCTO[c]?S[C.PRODUCTO[c].de].niv>0:!C.CULTIVO[c].pide||!!S.sems[c],hay=()=>Object.values(S.cesta).reduce((a,b)=>a+b,0),cabe=(n=S.alm)=>80+60*n+20*n*n;
+const tiene=c=>C.CRUCE[c]?false:C.PRODUCTO[c]?S[C.PRODUCTO[c].de].niv>0:!C.CULTIVO[c].pide||!!S.sems[c],hay=()=>Object.values(S.cesta).reduce((a,b)=>a+b,0),cabe=(n=S.alm)=>80+60*n+20*n*n;
 const copia=(o,c)=>{c.width=o.width;c.height=o.height;c.getContext('2d').drawImage(o,0,0)};
 const dib=(c,en)=>copia(C.DIB[c].fruto,en);
 
@@ -33,7 +33,7 @@ const sacos=()=>{$('sacos').replaceChildren(...C.ORDEN.map(c=>{const b=document.
 const vacios=()=>S.huertos.findIndex((h,i)=>!h.c);
 let bandeja=null;
 const mandos=()=>{const v=vacios()>=0;if(v!==bandeja){bandeja=v;raiz.classList.toggle('siembra',v);Granja.margen(v?140:0)}pista()};
-const siembra=(i,c)=>{const h=S.huertos[i];if(!h||h.c||!tiene(c))return false;S.huertos[i]={c,t:Date.now(),q:0};S.pasos.sembro=1;S.pasos['vio-'+c]=1;S.n.siembra=(S.n.siembra||0)+1;guarda();sel=c;elige=-1;Sonido.sembrar();Granja.siembra(i);luego();marcas();return true};
+const siembra=(i,c)=>{const h=S.huertos[i];if(!h||h.c||!tiene(c))return false;S.huertos[i]={c,t:Date.now(),q:0};Rarezas.cruce(i);S.pasos.sembro=1;S.pasos['vio-'+c]=1;S.n.siembra=(S.n.siembra||0)+1;guarda();sel=c;elige=-1;Sonido.sembrar();Granja.siembra(i);luego();marcas();return true};
 // Los sacos no se rehacen con una semilla en la mano: se perdería el gesto
 let enMano=false;const luego=()=>setTimeout(()=>{if(!enMano){sacos();mandos()}},280);
 const arrastra=(b,c,si)=>{let x0,y0,m=null,ult=null;const suelta=()=>{m?.remove();m=null;ult=null;if(enMano){enMano=false;luego()}};
@@ -49,34 +49,37 @@ const arrastra=(b,c,si)=>{let x0,y0,m=null,ult=null;const suelta=()=>{m?.remove(
 let hasta=0;const G=$('globo');
 const dice=(t,s=0)=>{if(!t)return;G.textContent=t;G.classList.remove('v');void G.offsetWidth;G.classList.add('v');hasta=performance.now()+(s||1400+t.length*55)};
 const SUELTO=()=>{const n=Granja.luz>1.4;return[...(n?['De noche se oye el casino. O es el pozo.','Alguien ha encendido los farolillos. No he sido yo.','Los grillos cobran por horas.']:['En la foto había un tractor.','Qué bien huele el campo. Demasiado.','En la foto no salía ese señor del traje.','He venido a descansar y mira.']),'Yo superviso.','Esto con una siesta se arregla.']};
-const COSA={casa:['No abre nadie. Claro, vives tú.','Has llamado a tu propia puerta.','El tejado tiene goteras. Están incluidas.','La llave está debajo del felpudo. No hay felpudo.'],pozo:['Hola… hola… ¿quién eres?','El eco contesta tarde y de mala gana.','Está hondo. No pregunto cuánto.'],
- espanta:['No se mueve. Da penilla.','Lleva corbata. Querrá venderte algo.','Los pájaros le traen comida.','Nadie sabe qué es. Mide como un armario.'],
+const COSA={casa:['No abre nadie. Claro, vives tú.','Has llamado a tu propia puerta.','El tejado tiene goteras. Están incluidas.','La llave está debajo del felpudo. No hay felpudo.'],
+ 
  verja:['Por aquí viene la gente. Cuando viene.','La cerradura es de adorno. Como yo.'],valla:['La valla está para sentarse encima.','Separa la hierba de la hierba.'],
  estanque:['Hay algo ahí abajo. Hace como que no.','El agua moja. Mal asunto.','Se ve tu cara. Guapísima.'],arbol:['Naranjas. Los gatos no comen naranjas.','Si cae una, yo no he sido.','A este ya te has subido. Bajar es otra cosa.'],farol:['Ha parpadeado. O has sido tú.','Quien toca la bombilla, la cambia.'],
 solarq:[''],solarg:['']};
-const SUENA={casa:'puerta',pozo:'eco',espanta:'toc',estanque:'agua',arbol:'hojas',farol:'toc',verja:'puerta',valla:'toc',solarq:'toc',solarg:'toc'},va={};
+const SUENA={casa:'puerta',estanque:'agua',arbol:'hojas',farol:'toc',verja:'puerta',valla:'toc',solarq:'toc',solarg:'toc'},va={};
 const listo=[];
 /* ---- lo que la granja pregunta y cuenta ---- */
 let noCabe=0;
 const juego={S,
  lleno(){if(hay()<cabe())return false;const y=performance.now();if(y>noCabe){noCabe=y+2500;Sonido.no();dice('No cabe más. Vende algo o amplía el almacén.')}return true},
- cosecha(i,n){const h=S.huertos[i],c=h.c;h.q|=1<<n;S.cesta[c]=(S.cesta[c]||0)+1;S.rec[c]=(S.rec[c]||0)+1;S.total++;enCesta++;S.pasos.cosecho=1;const fin=h.q===(1<<C.CULTIVO[c].cabe)-1;if(fin)S.huertos[i]={c:'',t:0,q:0};guarda();
-  if(fin){if(Math.random()<.4)dice(al(C.CULTIVO[c].frase));setTimeout(()=>enMano||mandos(),450)}},
+ cosecha(i,n){const h=S.huertos[i],c=h.x?.n===n?h.x.k:h.c;h.q|=1<<n;if(C.CRUCE[c])Rarezas.sale(c);S.cesta[c]=(S.cesta[c]||0)+1;S.rec[c]=(S.rec[c]||0)+1;S.total++;enCesta++;S.pasos.cosecho=1;const fin=h.q===(1<<C.CULTIVO[h.c].cabe)-1;if(fin)S.huertos[i]={c:'',t:0,q:0};guarda();
+  if(fin){if(Math.random()<.4)dice(al(C.CULTIVO[h.c].frase));setTimeout(()=>enMano||mandos(),450)}return c},
+ // Planta gigante: da el doble de golpe, aunque no quepa
+ gigante(i){const h=S.huertos[i],c=h.c,n=C.CULTIVO[c].cabe*2;S.huertos[i]={c:'',t:0,q:0};S.cesta[c]=(S.cesta[c]||0)+n;S.rec[c]=(S.rec[c]||0)+n;S.total+=n;enCesta+=n;guarda();setTimeout(()=>enMano||mandos(),700);dice(al(['Esto no cabe en una foto.','He dormido encima. De nada.']));return n},
  // Leche, quesos y huevos: se cogen igual, con el dedo
  nido(c){if(!Corral.coge(c))return false;S.cesta[c]=(S.cesta[c]||0)+1;S.rec[c]=(S.rec[c]||0)+1;S.total++;enCesta++;guarda();return true},
- llega(c,n){enCesta=Math.max(0,enCesta-1);Sonido.cesta(n);marcas();const b=$('hCes');b.classList.remove('bum');void b.offsetWidth;b.classList.add('bum');if(!enCesta&&listo.length)setTimeout(regalo,350)},
+ llega(c,n,v){enCesta=Math.max(0,enCesta-(v||1));Sonido.cesta(n);marcas();const b=$('hCes');b.classList.remove('bum');void b.offsetWidth;b.classList.add('bum');if(!enCesta&&listo.length)setTimeout(regalo,350)},
  cesta(){const r=$('hCes').getBoundingClientRect();return[r.left+24,r.top+20]},
  madura(i){Sonido.listo();pista()},
- huerto(i){const h=S.huertos[i];if(!h.c){elige=i;Sonido.toque();Granja.acude(i);return dice('Aquí cabe algo. Elige semilla.')}const k=C.CULTIVO[h.c];if(!C.maduro(h)){Sonido.brota();Granja.acude(i);dice(`${k.n}: quedan ${C.falta(C.tarda(h.c)-(Date.now()-h.t))}.`)}},
- mima(){S.n.mima=(S.n.mima||0)+1;Sonido.miau();Sonido.ronroneo(0,.45);dice(al(['Vale. Un poco más.','Ahí. Justo ahí.','Estoy trabajando.','Con la otra mano también.','Prrr. No se lo cuentes a nadie.']))},
+ huerto(i){if(Rarezas.elige(i))return;const h=S.huertos[i];if(!h.c){elige=i;Sonido.toque();Granja.acude(i);return dice('Aquí cabe algo. Elige semilla.')}const k=C.CULTIVO[h.c];if(!C.maduro(h)){Sonido.brota();Granja.acude(i);dice(`${k.n}: quedan ${C.falta(C.tarda(h.c)-(Date.now()-h.t))}.`)}},
+ mima(){S.n.mima=(S.n.mima||0)+1;Sonido.miau();Sonido.ronroneo(0,.45);if(S.siesta)return dice(al(['Cinco minutos más.','Estoy trabajando. Con los ojos cerrados.','Shh. Está saliendo algo.']));dice(al(['Vale. Un poco más.','Ahí. Justo ahí.','Estoy trabajando.','Con la otra mano también.','Prrr. No se lo cuentes a nadie.']))},
  solar(i){Sonido.toc();Negocio.solar(i)},
+ pideSolar:()=>Rarezas.eligiendo,
  animal(k){Corral.animal(k)},
- cosa(n){if(Negocio.abre(n))return;Sonido[SUENA[n]]();const l=COSA[n],k=va[n]=((va[n]??-1)+1);if(n==='estanque'&&k===6){Granja.salePato();S.pasos.pato=1;guarda();Sonido.pato(0,.3);return dice('Ha salido un pato de goma. No preguntes.')}dice(l[k%l.length])},
- dice:()=>performance.now()>hasta+4e3&&dice(al(SUELTO())),
+ cosa(n){if(Rarezas.abre(n)||Negocio.abre(n))return;Sonido[SUENA[n]]();const l=COSA[n],k=va[n]=((va[n]??-1)+1);if(n==='estanque'&&k===6){Granja.salePato();S.pasos.pato=1;guarda();Sonido.pato(0,.3);return dice('Ha salido un pato de goma. No preguntes.')}dice(l[k%l.length])},
+ dice:()=>!S.siesta&&performance.now()>hasta+4e3&&dice(al(SUELTO())),
  globo(x,y){if(!G.classList.contains('v'))return;if(performance.now()>hasta){G.classList.remove('v');return}const w=G.offsetWidth,W=innerWidth,l=Math.max(12,Math.min(W-w-12,x-w/2)),t=Math.max(78,y-G.offsetHeight-8);G.style.translate=`${Math.round(l)}px ${Math.round(t)}px`;G.style.setProperty('--dx',Math.max(-w/2+16,Math.min(w/2-16,x-l-w/2))+'px')},
  luz(l){Sonido.noche=Math.max(0,l-1);fachada(l)},suelta(){pista()}
 };
-const pista=()=>{const p=$('pista');let t='';const H=S.huertos;if(!S.pasos.cosecho)t='Pasa el dedo por los ovillos';else if(H.some(h=>C.maduro(h)))t='';else if(vacios()<0){const s=H.reduce((a,h)=>{const f=C.tarda(h.c)-(Date.now()-h.t);return f<a[1]?[h.c,f]:a},['',1e15]);t=`${C.CULTIVO[s[0]].n} en ${C.falta(s[1])}`}if(p.textContent!==t)p.textContent=t};
+const pista=()=>{const p=$('pista');let t='';const H=S.huertos;if(window.Rarezas?.eligiendo)t='Toca el huerto donde echarse';else if(!S.pasos.cosecho)t='Pasa el dedo por los ovillos';else if(H.some(h=>C.maduro(h)))t='';else if(vacios()<0){const s=H.reduce((a,h)=>{const f=C.tarda(h.c)-(Date.now()-h.t);return f<a[1]?[h.c,f]:a},['',1e15]);t=`${C.CULTIVO[s[0]].n} en ${C.falta(s[1])}`}if(p.textContent!==t)p.textContent=t};
 const regalo=()=>{const c=listo.shift();if(!c)return;sacos();marcas();Sonido.semilla();const k=C.CULTIVO[c];ventana(`<h2 id="dt">¡Semilla nueva!</h2><ul class="cesta"><li><canvas id="rg"></canvas><div><b>${k.n}</b><p>${k.d}</p></div></li></ul><p style="margin-top:12px">Tardan ${C.falta(k.min*6e4)} en crecer.</p><button class="px oro mid" data-x>A sembrar</button>`);dib(c,$('rg'));sel=c;sacos()};
 
 /* ---- ventanas ---- */
@@ -86,8 +89,8 @@ const cierra=()=>{job++;if(D.open)D.close()};
 D.addEventListener('click',e=>{if(e.target===D||e.target.closest('[data-x]')){Sonido.cerrar();cierra()}});D.addEventListener('close',()=>{job++;D.className='';if(listo.length)setTimeout(regalo,250);window.Negocio?.cierra()});
 const NOM={musica:'Música',sonido:'Sonido',vibra:'Vibración'};
 const aplica=()=>{Sonido.si=S.aj.sonido;Sonido.musica=S.aj.musica;boton($('eSnd'),DALT(S.aj.sonido||S.aj.musica));$('eSnd').setAttribute('aria-pressed',S.aj.sonido||S.aj.musica)};
-const ajustes=()=>{ventana(`<h2 id="dt">Ajustes</h2>${Object.keys(NOM).map(k=>`<button class="px${S.aj[k]?' verde':''}" data-k="${k}" aria-pressed="${S.aj[k]}">${NOM[k]}: ${S.aj[k]?'sí':'no'}</button>`).join('')}<button class="px" id="sal">Volver a la entrada</button><p style="margin:18px 0 0">Campo Miau no tiene anuncios ni compras. Los bigotes y todo lo demás son de mentira.</p><p style="margin:8px 0 0;color:#b8a8f0">${API.version?`Versión ${esc(API.version)}`:'Versión de prueba'}</p>`);
- D.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.aj[k]=!S.aj[k];guarda();aplica();Sonido.toque();ajustes()});$('sal').onclick=()=>{Sonido.cerrar();cierra();entrada()}};
+const ajustes=()=>{ventana(`<h2 id="dt">Ajustes</h2>${Object.keys(NOM).map(k=>`<button class="px${S.aj[k]?' verde':''}" data-k="${k}" aria-pressed="${S.aj[k]}">${NOM[k]}: ${S.aj[k]?'sí':'no'}</button>`).join('')}<button class="px" id="cgato">Cambiar de gato</button>${Gato.avisable()?`<button class="px${S.aj.aviso?' verde':''}" id="avi" aria-pressed="${!!S.aj.aviso}">Un aviso al día: ${S.aj.aviso?'sí':'no'}</button>`:''}<button class="px" id="sal">Volver a la entrada</button><p style="margin:18px 0 0">Campo Miau no tiene anuncios ni compras. Los bigotes y todo lo demás son de mentira.</p><p style="margin:8px 0 0;color:#b8a8f0">${API.version?`Versión ${esc(API.version)}`:'Versión de prueba'}</p>`);
+ D.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.aj[k]=!S.aj[k];guarda();aplica();Sonido.toque();ajustes()});$('cgato').onclick=()=>{Sonido.toque();Gato.elige()};if($('avi'))$('avi').onclick=async()=>{await Gato.aviso();if(D.open)ajustes()};$('sal').onclick=()=>{Sonido.cerrar();cierra();entrada()}};
 
 /* ---- entrada ---- */
 const eC=$('eGato').querySelector('canvas');let eT=0,feliz=0;
@@ -97,16 +100,16 @@ const colocaE=()=>{const W=innerWidth,H=innerHeight,k=Math.max(W/560,H/1040),y=(
 const fachada=l=>{const a=l<1?[1,l,0]:[0,1,l-1];document.querySelectorAll('#verja i').forEach((e,i)=>e.style.opacity=a[i])};
 let bucle=0,reloj=0;
 const entrada=()=>{raiz.dataset.v='entrada';delete raiz.dataset.cruza;$('juego').inert=true;$('entrada').inert=false;Granja.para();clearInterval(reloj);bucle||=setInterval(pintaE,180);fachada(juego.fuerzaLuz??Granja.horaLuz())};
-const entra=()=>{Sonido.entrar();Sonido.campo();raiz.dataset.cruza=1;setTimeout(()=>{raiz.dataset.v='granja';$('juego').inert=false;$('entrada').inert=true;clearInterval(bucle);bucle=0;Granja.relee();Granja.empieza();sacos();marcas();saldo();Negocio.entra();bandeja=null;mandos();clearInterval(reloj);reloj=setInterval(()=>{pista();Negocio.tic()},1e3);
-  setTimeout(()=>{const n=S.huertos.filter(h=>C.maduro(h)).length;if(!S.pasos.llego){S.pasos.llego=1;guarda();dice('Esta no es la granja de la foto.',3600)}else if(n)dice(al(['Ha crecido todo sin ti. Como siempre.','Ya era hora. Esto está listo.','He estado vigilando. Con los ojos cerrados.']));else dice(al(['Has vuelto.','Todo en orden. Casi.','Hola. ¿Traes algo?']))},700)},420)};
-$('eIn').onclick=entra;$('eGato').onclick=()=>{feliz=8;pintaE();Sonido.miau();const g=$('eGato');g.classList.remove('salta');void g.offsetWidth;g.classList.add('salta')};
+const entra=()=>{Sonido.entrar();Sonido.campo();raiz.dataset.cruza=1;setTimeout(()=>{raiz.dataset.v='granja';$('juego').inert=false;$('entrada').inert=true;clearInterval(bucle);bucle=0;Granja.relee();Granja.empieza();sacos();marcas();saldo();Negocio.entra();Rarezas.entra();bandeja=null;mandos();clearInterval(reloj);reloj=setInterval(()=>{pista();Negocio.tic();Rarezas.tic()},1e3);
+  setTimeout(()=>{const n=S.huertos.filter(h=>C.maduro(h)).length;if(S.siesta)Rarezas.tic();else if(!S.pasos.llego){S.pasos.llego=1;guarda();dice('Esta no es la granja de la foto.',3600)}else if(n)dice(al(['Ha crecido todo sin ti. Como siempre.','Ya era hora. Esto está listo.','He estado vigilando. Con los ojos cerrados.']));else dice(al(['Has vuelto.','Todo en orden. Casi.','Hola. ¿Traes algo?']))},700)},420)};
+$('eIn').onclick=()=>S.pasos.llego||S.pasos.gato?entra():Gato.comienzo(entra);$('eGato').onclick=()=>{feliz=8;pintaE();Sonido.miau();const g=$('eGato');g.classList.remove('salta');void g.offsetWidth;g.classList.add('salta')};
 $('eSnd').onclick=()=>{const v=!(S.aj.sonido||S.aj.musica);S.aj.sonido=S.aj.musica=v;guarda();aplica();Sonido.toque()};
 $('hAj').onclick=()=>{Sonido.toque();ajustes()};
 Sonido.vibra=p=>{if(S.aj.vibra)try{navigator.vibrate?.(p)}catch{}};
 addEventListener('resize',colocaE);
-document.addEventListener('visibilitychange',()=>{const o=document.hidden;Sonido.pausa(o);guarda();if(raiz.dataset.v==='granja'){if(o)Granja.para();else{Granja.relee();Granja.empieza();mandos();Negocio.entra()}}});
+document.addEventListener('visibilitychange',()=>{const o=document.hidden;Sonido.pausa(o);guarda();Gato.programa(o);if(raiz.dataset.v==='granja'){if(o)Granja.para();else{Granja.relee();Granja.empieza();mandos();Negocio.entra();Rarezas.entra()}}});
 
-const API={S,mil,al,dib,copia,boton,dice,hay,cabe,tiene,cobra,paga,saldo,marcas,sacos,mandos,regala(c){S.sems[c]=1;listo.push(c);guarda();if(!D.open)setTimeout(regalo,300)},guarda,esc,ventana,cierra,juego,get job(){return job},version:'',
+const API={S,pintaE,pista,mil,al,dib,copia,boton,dice,hay,cabe,tiene,cobra,paga,saldo,marcas,sacos,mandos,regala(c){S.sems[c]=1;listo.push(c);guarda();if(!D.open)setTimeout(regalo,300)},guarda,esc,ventana,cierra,juego,get job(){return job},version:'',
  // Botón Atrás: cierra la ventana, luego vuelve a la entrada y luego sale
  atras(){if(D.open){cierra();return true}if(raiz.dataset.v==='granja'){entrada();return true}return false},
  // Para pruebas: adelanta el reloj de los cultivos
