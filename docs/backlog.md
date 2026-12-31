@@ -16,8 +16,9 @@ Eres un gato que compró una granja por una foto, y la foto era de otra granja. 
 
 | Tema | Decisión |
 |---|---|
-| Vista | Recta y desde arriba, casi toda la granja en una pantalla. Tocas y el gato acude, sin hacerte esperar |
+| Vista | **En diagonal** y desde arriba. No cabe entera: el mapa se mueve arrastrando el dedo. Tocas y el gato acude, sin hacerte esperar |
 | Cosecha | De una pasada con el dedo; cada cultivo reacciona a su manera. De cerca, solo los cruces |
+| Dedo | Si empieza sobre algo maduro, cosecha; en cualquier otro sitio, mueve el mapa |
 | Encargos | Tablón para el día a día y una visita al día en la verja |
 | Luz | La de la hora real: sol, atardecer y farolillos de noche |
 | Esperas | De un minuto a unas horas, según el cultivo |
@@ -32,7 +33,7 @@ Eres un gato que compró una granja por una foto, y la foto era de otra granja. 
 
 ### Pantallas aprobadas
 
-Son bocetos: marcan la distribución y el estilo, no cada detalle. El estanque sale dibujado, pero su pez es de más adelante.
+Son bocetos: marcan la distribución y el estilo, no cada detalle. En diagonal unas cosas tapan a otras, así que al montarla hay que dejar los huertos despejados. El estanque sale dibujado, pero su pez es de más adelante.
 
 | Granja de día | Al atardecer | De noche |
 |---|---|---|
@@ -64,7 +65,7 @@ Está en el límite de tamaño. Si algo se alarga, lo primero que se quita es la
 
 No se empieza una etapa sin cerrar la anterior. Las cuatro primeras forman la primera versión, y al acabar cada una hay algo que probar en el móvil.
 
-1. **Sembrar y cosechar.** La granja con sus tres luces, 3 parcelas, los 5 cultivos y sus esperas, la cosecha de una pasada y la partida guardada. Lleva ya la pantalla de entrada con Novedades y Actualizar. *Se comprueba si recoger da gusto.*
+1. **Sembrar y cosechar.** La granja en diagonal con sus tres luces y el mapa que se mueve, 3 parcelas, los 5 cultivos y sus esperas, la cosecha de una pasada y la partida guardada. Lleva ya la pantalla de entrada con Novedades y Actualizar. *Se comprueba si recoger da gusto.*
 2. **Encargos y bigotes.** Tablón, venta, almacén, misiones, las parcelas de la 4 a la 6 y la visita en la verja. *Se comprueba si apetece seguir.*
 3. **Ratas y gallinas.** Quesería y gallinero, queso, leche y huevos, las peticiones de las ratas y la encargada. *Se comprueba si hacen gracia.*
 4. **Lo que nos hace distintos.** Cruces y álbum, la siesta, el espantapájaros, el pozo, elegir tu gato, el comienzo con la foto y el aviso diario. *Cierra la primera versión.*
@@ -91,6 +92,7 @@ No se empieza una etapa sin cerrar la anterior. Las cuatro primeras forman la pr
 - **Mascotas a las que cuidar:** es de Siete Vidas. Aquí los animales trabajan y no pasan hambre.
 - **Construir calles o edificios de ciudad:** es de Villabigotes.
 - **Cosechas que se pudren, energía y monedas especiales:** es lo que más cansa de estos juegos.
+- **Granja recta o en terrazas:** Gabriel prefirió la diagonal.
 - **Entrar parcela por parcela para cosechar:** cansaría al tercer día.
 
 ## Ideas nuevas
