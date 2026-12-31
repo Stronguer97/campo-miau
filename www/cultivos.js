@@ -35,15 +35,32 @@ const PRODUCTO={
  leche:{n:'Leche de rata',uno:'leche',plu:'leches',un:'una leche',vale:14,tope:[2,6],de:'q',d:'Sabe a leche. No preguntes más.'},
  queso:{n:'Quesos',uno:'queso',un:'un queso',vale:60,tope:[1,3],de:'q',d:'Curado por profesionales de cuatro patas.'},
  huevo:{n:'Huevos',uno:'huevo',un:'un huevo',vale:12,tope:[3,8],de:'g',d:'Redondos por un lado. Por el otro, casi.'}};
+// Cruces: salen a veces cuando dos cultivos crecen en huertos vecinos. No se siembran ni se encargan
+const CRUCE={
+ punto:{n:'Sardina de punto',uno:'sardina de punto',plu:'sardinas de punto',un:'una sardina de punto',vale:90,de:['ovillo','sardina'],d:'Abriga y huele. A partes iguales.',pista:'Huele a mar y a jersey.'},
+ sonajero:{n:'Tomate sonajero',uno:'tomate sonajero',plu:'tomates sonajero',un:'un tomate sonajero',vale:130,de:['tomate','cascabel'],d:'Avisa cuando está maduro. Y cuando no, también.',pista:'Rojo, redondo y nada discreto.'},
+ lata:{n:'Lata de sardinas',uno:'lata de sardinas',plu:'latas de sardinas',un:'una lata de sardinas',vale:260,de:['sardina','caja'],d:'La naturaleza es sabia y trae abrelatas.',pista:'Alguien metió algo del mar en otra cosa.'},
+ peluda:{n:'Caja peluda',uno:'caja peluda',plu:'cajas peludas',un:'una caja peluda',vale:320,de:['ovillo','caja'],d:'Si la cierras, ronronea. Si la abres, también.',pista:'Un cartón con mucha lana.'}};
+const cruza=(a,b)=>Object.keys(CRUCE).find(k=>CRUCE[k].de.includes(a)&&CRUCE[k].de.includes(b)&&a!==b);
 const TOPE={tomate:[4,9],ovillo:[3,9],sardina:[2,7],cascabel:[2,6],caja:[1,3]};for(const c in TOPE)CULTIVO[c].tope=TOPE[c];
-const BIEN={...CULTIVO,...PRODUCTO};
+const BIEN={...CULTIVO,...PRODUCTO,...CRUCE};
 Object.assign(DIB,{
  leche:{fruto:d(28,28,()=>{P([[10,8],[18,8],[21,13],[21,25],[7,25],[7,13]],'#dfe8ff');R(8,14,12,10,'#ffffff');R(10,3,8,5,'#4a5ab0');R(10,3,8,1,'#8a9ae8');R(18,14,2,10,'#b8c4ec');R(9,16,2,5,'#fff');E(13,18,2.5,2,'#9a94b8');E(11,16,1.2,1.2,'#9a94b8');E(15,16,1.2,1.2,'#9a94b8')})},
  queso:{fruto:d(28,28,()=>{P([[2,17],[18,6],[26,13],[26,16]],'#ffe070');R(2,17,24,8,'#ffc42c');R(2,23,24,2,'#d88a1c');E(9,20,2.5,2,'#c8741e');E(19,21,2,1.6,'#c8741e');E(17,12,2.4,1.5,'#e8a020');E(23,18,1.4,1.2,'#c8741e')})},
  huevo:{fruto:d(28,28,()=>{E(14,16,8.5,10,'#ffe8c8');E(14,12,6.5,7,'#ffe8c8');E(11,11,2.5,3,'#ffffff');R(9,23,10,2,'#e0b890');px(17,14,'#d8a878');px(12,19,'#d8a878');px(18,19,'#d8a878')})}});
+const ojito=(x,y)=>{R(x,y,3,4,'#ffd23f');R(x+1,y,1,4,O)};
+const latita=()=>{R(3,12,22,12,'#aeb8d8');E(14,12,11,4,'#dfe6fa');E(14,12,8,2.5,'#8a94b8');E(14,24,11,3,'#8a94b8');R(3,15,22,7,'#2f8fe0');P([[8,18],[17,15],[21,18],[17,21]],'#dff4fa');P([[21,18],[24,15],[24,21]],'#dff4fa');px(11,18,O);R(13,7,2,5,'#ffd23f');E(14,5,3,2.5,'#ffd23f');px(14,5,O)};
+const punto=()=>{for(let y=2;y<26;y++)for(let x=6;x<20;x++)if(((x-13)/6)**2+((y-14)/11)**2<=1)px(x,y,(y>>1)%3===0?'#fff':(y>>1)%3===1?'#ff7aa8':(x+y)%3?'#4fb0d8':'#a8e0f4')};
+const peluda=()=>{for(let i=0;i<60;i++){const a=i/60*6.283;R(14+Math.cos(a)*(11+(i%3)),16+Math.sin(a)*(8+(i%2)),2,2,i%2?'#ff7aa8':'#e0407a')}R(5,11,18,13,'#e0407a');for(let i=0;i<26;i++)px(6+(i*7)%16,12+(i*5)%11,'#ffb0c8');P([[5,11],[0,6],[4,4],[9,11]],'#ff7aa8');P([[23,11],[28,6],[24,4],[19,11]],'#ff7aa8');R(6,11,16,5,'#3a1c20');ojito(8,11);ojito(17,11);R(12,19,4,2,'#ff8fa8')};
+const sonaj=()=>{E(14,16,11,9.5,'#e8305a');E(9,12,3.5,2.5,'#ff8fa8');R(4,18,20,1,'#8a0f38');E(14,22,2.5,2,'#8a0f38');cascabel(7,7,3.5);cascabel(21,7,3.5);cascabel(14,5,4)};
+Object.assign(DIB,{
+ punto:{maduro:d(28,34,()=>{hoja(14,32,1);hoja(14,32,-1);P([[13,24],[7,32],[19,32]],'#e0407a');punto();P([[7,12],[2,17],[8,19]],'#ff7aa8');R(11,6,3,3,'#fff');R(12,7,1,1,O);R(18,14,1,8,'#ff7aa8');px(19,22,'#ff7aa8')}),fruto:d(28,34,()=>{P([[13,23],[7,31],[19,31]],'#e0407a');punto();P([[7,12],[2,17],[8,19]],'#ff7aa8');R(11,6,3,3,'#fff');R(12,7,1,1,O)})},
+ sonajero:{maduro:d(28,34,()=>{R(13,20,2,13,TA);hoja(14,31,1);hoja(14,31,-1);sonaj()}),fruto:d(28,28,sonaj)},
+ lata:{maduro:d(28,34,()=>{hoja(14,33,1);hoja(14,33,-1);latita()}),fruto:d(28,28,latita)},
+ peluda:{maduro:d(30,32,()=>{hoja(14,30,1);hoja(14,30,-1);peluda()}),fruto:d(30,28,peluda)}});
 const tarda=c=>CULTIVO[c].min*MIN;
 // 0 a 1: cuánto ha crecido
 const crece=(h,ya=Date.now())=>h.c?Math.max(0,Math.min(1,(ya-h.t)/tarda(h.c))):0;
 const falta=ms=>{const m=Math.ceil(ms/MIN);if(ms<MIN)return Math.max(1,Math.ceil(ms/1e3))+' s';if(m<60)return m+' min';const h=m/60|0;return h+' h'+(m%60?` ${m%60} min`:'')};
-return{CULTIVO,PRODUCTO,BIEN,BIENES:Object.keys(BIEN),DIB,ORDEN:Object.keys(CULTIVO),tarda,crece,falta,maduro:(h,ya)=>!!h.c&&crece(h,ya)>=1}
+return{CULTIVO,CRUCE,cruza,PRODUCTO,BIEN,BIENES:Object.keys(BIEN),DIB,ORDEN:Object.keys(CULTIVO),tarda,crece,falta,maduro:(h,ya)=>!!h.c&&crece(h,ya)>=1}
 })();

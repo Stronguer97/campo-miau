@@ -21,7 +21,7 @@ const nuevo=i=>{const e=S.n.envia||0,ya=S.tab.map(t=>t?.q),q=al(Object.keys(V.GE
  if(q==='nobara'&&A.tiene('leche')&&i!==1&&Math.random()<.6){const n=entre(3,8);return{q,t:al(V.LECHE),pide:{leche:n},paga:precio({leche:n},1.8)}}
  return{q,t:al(V.GENTE[q].pide),pide,paga:precio(pide,1.65)}};
 const PRIMEROS=[{q:'remedios',t:'Son para mi sobrino. No tengo sobrino.',pide:{ovillo:3},paga:25},{q:'eusebio',t:'Para el tractor. Dice que tiene hambre.',pide:{tomate:6},paga:28},{q:'paco',t:'Lo de siempre. Si no estoy, he ido a por cambio.',pide:{ovillo:4,tomate:3},paga:44}];
-const vale=t=>t&&(t.espera||QUIEN[t.q]&&t.pide&&Object.keys(t.pide).every(c=>C.BIEN[c]));
+const vale=t=>t&&(t.espera||QUIEN[t.q]&&t.q!==S.gato.de&&t.pide&&Object.keys(t.pide).every(c=>C.BIEN[c]));
 const repone=()=>{const ya=Date.now();let cambia=false;if(!S.tab.length){S.tab=structuredClone(PRIMEROS);cambia=true}
  for(let i=0;i<3;i++){const t=S.tab[i];if(!vale(t)||t.espera&&(t.espera<=ya||t.espera>ya+ROTO)){S.tab[i]=null;S.tab[i]=nuevo(i);cambia=true}}if(cambia)A.guarda();return cambia};
 const listo=t=>t&&!t.espera&&Object.entries(t.pide).every(([c,n])=>tengo(c)>=n);
@@ -51,7 +51,7 @@ const solar=()=>{const i=S.huertos.length,p=PRECIO[i];if(!p)return;const f=p-S.b
 
 /* ---- la visita del día ---- */
 const hoy=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const espera=()=>S.vis.dia===hoy()&&!S.vis.hecho&&QUIEN[S.vis.q];
+const espera=()=>S.vis.dia===hoy()&&!S.vis.hecho&&S.vis.q!==S.gato.de&&QUIEN[S.vis.q];
 const llega=()=>{if(S.vis.dia===hoy()||!(S.n.envia>0))return;const l=V.ACERTIJO.map((a,i)=>i).filter(i=>i!==S.vis.a&&V.ACERTIJO[i].vale.some(A.tiene)),casino=(S.n.visita||0)>2&&Math.random()<.25,g=Object.keys(casino?V.CASINO:V.GENTE).filter(q=>QUIEN[q].g&&q!==S.vis.q&&q!==S.gato.de);S.vis={dia:hoy(),q:al(g),a:al(l),no:[],hecho:0};A.guarda();ponla()};
 const ponla=()=>{const q=espera()?S.vis.q:'';Granja.visita(q?QUIEN[q].g:null);const b=$('lVis');b.hidden=!q;if(q){const c=document.createElement('canvas');cara(q,c);b.replaceChildren(c)}};
 let ofrece='';const premio=c=>redon(35+C.BIEN[c].vale*4);
@@ -70,7 +70,7 @@ const misiones=()=>{const l=vivas(),n=V.MISION.filter(m=>S.mis[m.id]).length;abr
  D.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=V.MISION.find(m=>m.id===b.dataset.m);cobraM(m);if(!m.sem)misiones()})};
 let antes='';
 const marca=()=>{const l=vivas(),m=l.find(hecha)||l[0],b=$('hMis');b.hidden=!m;if(m){const ok=hecha(m),v=Math.min(m.n(S),m.de);b.classList.toggle('lista',ok);b.querySelector('span').textContent=ok?`¡Hecho! Cobra ${m.sem?'tu semilla':bg(m.big)}`:m.t;b.querySelector('em').textContent=ok?'':`${mil(v)}/${mil(m.de)}`;b.querySelector('b').style.width=(ok?100:v/m.de*100)+'%';if(ok&&antes!==m.id&&document.documentElement.dataset.v==='granja')Sonido.aviso();antes=ok?m.id:''}
- const k=S.tab.filter(listo).length;$('lTab').classList.toggle('punto',k>0);Granja.avisa('tablon',k>0);Granja.avisa('verja',!!espera());Corral.marca()};
+ const k=S.tab.filter(listo).length;$('lTab').classList.toggle('punto',k>0);Granja.avisa('tablon',k>0);Granja.avisa('verja',!!espera());Corral.marca();Rarezas.marca()};
 $('hMis').onclick=()=>{const m=vivas().find(hecha);if(m)return cobraM(m);Sonido.toque();misiones()};
 $('hBig').onclick=$('hCes').onclick=()=>{Sonido.toque();vender()};$('lTab').onclick=()=>{Sonido.papel();tablon(1)};$('lVis').onclick=()=>{Granja.lleva('verja');Sonido.miau(1);visita()};
 A.boton($('lTab'),Gatos.sobre(Gatos.lienzo(16,15),()=>{R(1,1,14,11,'#c08a4c');R(1,1,14,2,'#e04858');R(3,4,4,6,'#fff');R(8,4,5,5,'#ffe98a');R(2,12,2,3,'#c08a4c');R(12,12,2,3,'#c08a4c')}));

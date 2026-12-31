@@ -1,6 +1,6 @@
 # Campo Miau: plan, etapas e ideas
 
-**Estado (31-12-2026): etapas 1, 2 y 3 hechas.** A Gabriel le gustó la etapa 1 y ha pedido desarrollar todo lo apuntado, sacando versiones sin esperar otro visto bueno. Se sigue haciendo una etapa cada vez.
+**Estado (31-12-2026): etapas 1 a 4 hechas: la primera versión está completa.** A Gabriel le gustó la etapa 1 y ha pedido desarrollar todo lo apuntado, sacando versiones sin esperar otro visto bueno. Se sigue haciendo una etapa cada vez.
 
 ## La idea
 
@@ -68,15 +68,13 @@ No se empieza una etapa sin cerrar la anterior. Las cuatro primeras forman la pr
 1. **Sembrar y cosechar (hecha).** La granja en diagonal con sus tres luces y el mapa que se mueve, 3 parcelas, los 5 cultivos y sus esperas, la cosecha de una pasada y la partida guardada. Lleva ya la pantalla de entrada con Novedades y Actualizar. *Se comprueba si recoger da gusto.*
 2. **Encargos y bigotes (hecha).** Tablón, venta, almacén, misiones, las parcelas de la 4 a la 6 y la visita en la verja. *Se comprueba si apetece seguir.*
 3. **Ratas y gallinas (hecha).** Quesería y gallinero, queso, leche y huevos, las peticiones de las ratas y la encargada. *Se comprueba si hacen gracia.*
-4. **Lo que nos hace distintos.** Cruces y álbum, la siesta, el espantapájaros, el pozo, elegir tu gato, el comienzo con la foto y el aviso diario. *Cierra la primera versión.*
+4. **Lo que nos hace distintos (hecha).** Cruces y álbum, la siesta, el espantapájaros, el pozo, elegir tu gato, el comienzo con la foto y el aviso diario. *Cierra la primera versión.*
 5. **Crecer,** de una cosa en una cosa, con lo que elija Gabriel de "Más adelante".
 
 ### Cómo quedó la etapa 1
 
 - Esperas: tomates 1 min, ovillos 3 min, sardinas 20 min, cascabeles 2 h y cajas 6 h. Caben 9 plantas por parcela, salvo las cajas, que son 4.
 - Se empieza con tomates y ovillos. Desde la etapa 2, las otras semillas son premios de las misiones.
-- El gato es el menta para todos hasta la etapa 4. La quesería y el gallinero solo tienen su cartel.
-- El espantapájaros, el pozo, el estanque y la furgoneta ya responden al tocarlos, pero sin sus secretos.
 
 ### Cómo quedó la etapa 2
 
@@ -85,7 +83,7 @@ No se empieza una etapa sin cerrar la anterior. Las cuatro primeras forman la pr
 - **Almacén:** empieza en 80 y se amplía cuantas veces se quiera, cada vez más caro. Lleno, lo maduro espera en la mata.
 - **Tablón:** tres notas. Una servida se repone a los 2 minutos y una quitada, a los 4. La segunda nota siempre se puede servir en poco rato.
 - **Visita:** una al día, con un acertijo. Fallar no cuesta nada. A veces viene alguien del casino.
-- **Misiones:** 25 con las de la etapa 3, de tres en tres, para que ninguna atasque a las demás.
+- **Misiones:** 30 con las de las etapas 3 y 4, de tres en tres, para que ninguna atasque a las demás.
 - **Vecinos (propuesta de Claude):** Remedios, la cotilla; Eusebio, el del tractor; Angustias, la dramática; Chispa, la de los vídeos, y Don Anselmo, el notario que vendió la granja con la foto de otra.
 
 ### Cómo quedó la etapa 3
@@ -96,6 +94,15 @@ No se empieza una etapa sin cerrar la anterior. Las cuatro primeras forman la pr
 - **Doña Clo, la encargada (nombre propuesto):** manda una tarea al día y la paga.
 - **Precios:** leche 14, huevo 12 y queso 60. Nobara encarga leche en cuanto hay ratas.
 - Todo sigue produciendo con el juego cerrado, hasta llenar el sitio.
+
+### Cómo quedó la etapa 4
+
+- **Cruces:** al sembrar junto a un cultivo que case, una de las plantas puede salir cruzada. El primero sale siempre; después, a veces. Son sardina de punto (ovillo y sardina), tomate sonajero (tomate y cascabel), lata de sardinas (sardina y caja) y caja peluda (ovillo y caja).
+- **Siesta:** se elige el huerto en el mapa y dura 20 minutos o lo que se quiera, también con el juego cerrado. Al despertar hay un hallazgo de 12 y, si el huerto estaba maduro, una planta gigante que da el doble.
+- **Pozo:** tres cosas al día. Siempre devuelve algo, a veces mejor y a veces peor.
+- **Tu gato:** los cinco o uno a medida, con nombre, sombrero y cuello. Quien elijas deja de salir como vecino.
+- **Comienzo y final:** se empieza con la foto del anuncio y se acaba con la de tu granja, cuando tienes los seis huertos, la quesería, el gallinero y los cuatro cruces. Se sigue jugando.
+- **Aviso diario:** en Ajustes, apagado de fábrica. Uno al día, a las siete de la tarde.
 
 ## Más adelante
 
