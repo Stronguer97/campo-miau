@@ -43,7 +43,23 @@ const CULTIVO={
 const PRODUCTO={
  leche:{n:'Leche de rata',uno:'leche',plu:'leches',un:'una leche',vale:14,tope:[2,6],de:'q',d:'Sabe a leche. No preguntes más.'},
  queso:{n:'Quesos',uno:'queso',un:'un queso',vale:60,tope:[1,3],de:'q',d:'Curado por profesionales de cuatro patas.'},
- huevo:{n:'Huevos',uno:'huevo',un:'un huevo',vale:12,tope:[3,8],de:'g',d:'Redondos por un lado. Por el otro, casi.'}};
+ huevo:{n:'Huevos',uno:'huevo',un:'un huevo',vale:12,tope:[3,8],de:'g',d:'Redondos por un lado. Por el otro, casi.'},
+ miel:{n:'Miel',uno:'tarro de miel',plu:'tarros de miel',un:'un tarro de miel',vale:22,tope:[1,4],de:'ab',d:'Las abejas la cuentan por las noches.'},
+ patata:{n:'Patatas',uno:'patata',un:'una patata',vale:9,tope:[4,10],de:'to',d:'Vienen de abajo. No han visto nada.'},
+ trufa:{n:'Trufas',uno:'trufa',un:'una trufa',vale:140,tope:[1,1],de:'to',d:'Huele a dinero mojado.'}};
+// Platos de la cocina. de: ingredientes; min: minutos al fuego. Valen bastante más que lo que llevan
+const PLATO={
+ gazpacho:{n:'Gazpacho',uno:'gazpacho',un:'un gazpacho',min:5,vale:36,de:{tomate:8},d:'Rojo y frío. Como mi ex, dice Octavia.'},
+ tortilla:{n:'Tortilla de patatas',uno:'tortilla',plu:'tortillas',un:'una tortilla',min:15,vale:105,de:{patata:4,huevo:2},d:'Con cebolla. El debate, fuera de la cocina.'},
+ empanada:{n:'Empanada de sardinas',uno:'empanada',plu:'empanadas',un:'una empanada',min:30,vale:120,de:{sardina:5,huevo:2},d:'Las sardinas miran por los agujeros.'},
+ flan:{n:'Flan',uno:'flan',plu:'flanes',un:'un flan',min:20,vale:130,de:{leche:2,huevo:2,miel:1},d:'Tiembla. Tranquilo, es de felicidad.'},
+ croquetas:{n:'Croquetas',uno:'plato de croquetas',plu:'platos de croquetas',un:'un plato de croquetas',min:40,vale:200,de:{leche:3,queso:1,huevo:1},d:'No preguntes de qué son. Come.'},
+ tarta:{n:'Tarta de queso',uno:'tarta de queso',plu:'tartas de queso',un:'una tarta de queso',min:60,vale:300,de:{queso:2,huevo:3,miel:1},d:'Las ratas exigen que conste su nombre.'},
+ trufados:{n:'Huevos con trufa',uno:'plato de huevos con trufa',plu:'platos de huevos con trufa',un:'un plato de huevos con trufa',min:10,vale:260,de:{huevo:2,trufa:1},d:'Dos huevos y un disparate.'},
+ infusion:{n:'Infusión de gatera',uno:'infusión',plu:'infusiones',un:'una infusión',min:20,vale:170,de:{gatera:4,miel:1},d:'Relaja tanto que se te olvida beberla.'},
+ granizado:{n:'Granizado de atún',uno:'granizado',plu:'granizados',un:'un granizado',min:20,vale:160,de:{polo:4,leche:1},d:'Con pajita. Con pajita y con espinas.'},
+ crema:{n:'Crema de calabaza',uno:'crema de calabaza',plu:'cremas de calabaza',un:'una crema de calabaza',min:20,vale:165,de:{calabaza:4,leche:1},d:'Aún se le ve la cara. Sonríe.'},
+ caldo:{n:'Caldo de bufanda',uno:'caldo de bufanda',plu:'caldos de bufanda',un:'un caldo de bufanda',min:20,vale:175,de:{bufanda:4,patata:2},d:'Abriga por dentro. Rasca un poco.'}};for(const c in PLATO)PLATO[c].tope=[1,PLATO[c].vale<150?3:2];
 // Cruces: salen a veces cuando dos cultivos crecen en huertos vecinos. No se siembran ni se encargan
 const CRUCE={
  punto:{n:'Sardina de punto',uno:'sardina de punto',plu:'sardinas de punto',un:'una sardina de punto',vale:90,de:['ovillo','sardina'],d:'Abriga y huele. A partes iguales.',pista:'Huele a mar y a jersey.'},
@@ -52,7 +68,7 @@ const CRUCE={
  peluda:{n:'Caja peluda',uno:'caja peluda',plu:'cajas peludas',un:'una caja peluda',vale:320,de:['ovillo','caja'],d:'Si la cierras, ronronea. Si la abres, también.',pista:'Un cartón con mucha lana.'}};
 const cruza=(a,b)=>Object.keys(CRUCE).find(k=>CRUCE[k].de.includes(a)&&CRUCE[k].de.includes(b)&&a!==b);
 const TOPE={tomate:[4,9],ovillo:[3,9],sardina:[2,7],cascabel:[2,6],caja:[1,3],gatera:[2,6],polo:[2,6],calabaza:[2,6],bufanda:[2,6]};for(const c in TOPE)CULTIVO[c].tope=TOPE[c];
-const BIEN={...CULTIVO,...PRODUCTO,...CRUCE};
+const BIEN={...CULTIVO,...PRODUCTO,...PLATO,...CRUCE};
 Object.assign(DIB,{
  leche:{fruto:d(28,28,()=>{P([[10,8],[18,8],[21,13],[21,25],[7,25],[7,13]],'#dfe8ff');R(8,14,12,10,'#ffffff');R(10,3,8,5,'#4a5ab0');R(10,3,8,1,'#8a9ae8');R(18,14,2,10,'#b8c4ec');R(9,16,2,5,'#fff');E(13,18,2.5,2,'#9a94b8');E(11,16,1.2,1.2,'#9a94b8');E(15,16,1.2,1.2,'#9a94b8')})},
  queso:{fruto:d(28,28,()=>{P([[2,17],[18,6],[26,13],[26,16]],'#ffe070');R(2,17,24,8,'#ffc42c');R(2,23,24,2,'#d88a1c');E(9,20,2.5,2,'#c8741e');E(19,21,2,1.6,'#c8741e');E(17,12,2.4,1.5,'#e8a020');E(23,18,1.4,1.2,'#c8741e')})},
@@ -86,5 +102,22 @@ const tarda=c=>CULTIVO[c].min*MIN;
 // 0 a 1: cuánto ha crecido
 const crece=(h,ya=Date.now())=>h.c?Math.max(0,Math.min(1,(ya-h.t)/tarda(h.c))):0;
 const falta=ms=>{const m=Math.ceil(ms/MIN);if(ms<MIN)return Math.max(1,Math.ceil(ms/1e3))+' s';if(m<60)return m+' min';const h=m/60|0;return h+' h'+(m%60?` ${m%60} min`:'')};
-return{temporada,TEMPORADA,CULTIVO,CRUCE,cruza,PRODUCTO,BIEN,BIENES:Object.keys(BIEN),DIB,ORDEN:Object.keys(CULTIVO),tarda,crece,falta,maduro:(h,ya)=>!!h.c&&crece(h,ya)>=1}
+// Miel, mina y platos
+const plato=(k='#ffffff')=>{E(14,22,13,4.5,'#b8c4ec');E(14,21,13,4.5,k);E(14,20.5,10,3,'#dfe6fa')},cuenco=(k,l,b='#c8643c')=>{P([[3,14],[25,14],[21,25],[7,25]],b);R(8,25,12,2,b);E(14,14,11,3.6,k);E(12,13,6,1.6,l)};
+Object.assign(DIB,{
+ miel:{fruto:d(28,28,()=>{R(6,8,16,17,'#ffb42c');R(6,8,3,17,'#ffe070');R(19,8,3,17,'#d8821c');R(5,4,18,5,'#e8305a');R(5,4,18,1,'#ff8fa8');R(8,13,12,8,'#fff6e0');E(14,17,3,2.4,'#ffc42c');R(13,15,1,5,'#3a1c20');R(15,15,1,5,'#3a1c20')})},
+ patata:{fruto:d(28,26,()=>{E(14,14,11,8.5,'#c8904c');E(11,11,6,4,'#e0b070');for(const[x,y]of[[9,16],[17,11],[19,17],[13,19]])E(x,y,1.4,1,'#8a5830')})},
+ trufa:{fruto:d(26,26,()=>{E(13,14,9.5,8.5,'#4a2c3a');E(10,11,4,3,'#7a5060');for(let i=0;i<18;i++)px(5+(i*7)%17,8+(i*5)%13,i%2?'#2a1424':'#8a6474')})},
+ gazpacho:{fruto:d(28,28,()=>{cuenco('#e8402c','#ff8a6a','#4fb8f0');E(17,14,2,1.2,'#7cdc70');px(10,15,'#7cdc70');px(20,13,'#fff')})},
+ tortilla:{fruto:d(28,28,()=>{plato();E(14,17,10,5.5,'#d88a1c');R(4,12,20,5,'#e8a020');E(14,12,10,4.5,'#ffd23f');E(11,11,4,1.6,'#ffe98a');P([[14,12],[24,10],[24,16],[20,19]],'#fff0a8');px(18,14,'#d88a1c')})},
+ empanada:{fruto:d(28,28,()=>{plato();E(14,16,11,6,'#c8803c');E(14,14,11,6,'#e8a85c');E(14,13,8,4,'#f4c880');for(let i=0;i<7;i++)R(3+i*3.4|0,17,2,2,'#a8602c');E(14,13,2.4,1.6,'#3a1c20');px(14,13,'#a8e0f4');R(8,11,3,1,'#c8803c');R(18,11,3,1,'#c8803c')})},
+ flan:{fruto:d(28,28,()=>{plato();P([[8,8],[20,8],[23,20],[5,20]],'#ffd878');P([[8,8],[20,8],[21,12],[18,11],[17,15],[14,11],[11,14],[9,11],[7,12]],'#a8501c');E(14,8,6,2,'#c8702c');R(8,13,2,5,'#ffecb0')})},
+ croquetas:{fruto:d(28,28,()=>{plato();for(const[x,y]of[[8,18],[19,18],[13,14],[14,20]]){E(x,y,5,3.2,'#c8782c');E(x-1,y-1,3,1.5,'#eca850');px(x+2,y,'#8a4a1c')}})},
+ tarta:{fruto:d(28,28,()=>{P([[3,13],[20,6],[26,14],[26,17]],'#ffe8a8');P([[3,13],[20,6],[26,14],[14,14]],'#c8642c');R(3,14,23,8,'#fff0c0');R(3,21,23,3,'#a8703c');E(13,10,2.4,2,'#e8305a');px(12,9,'#ffb0b8')})},
+ trufados:{fruto:d(28,28,()=>{plato('#3a3458');E(14,20,10,3,'#4a4470');E(9,17,6,3.6,'#fff');E(19,18,6,3.6,'#fff');E(9,16,2.6,2,'#ffb42c');E(19,17,2.6,2,'#ffb42c');for(const[x,y]of[[13,13],[16,12],[14,20],[6,20],[23,14]])R(x,y,3,1,'#4a2c3a')})},
+ infusion:{fruto:d(28,28,()=>{E(14,24,12,3.4,'#dfe6fa');R(5,11,16,11,'#fff');E(13,21,8,3,'#fff');E(23,15,3.4,4,'#fff');E(23,15,1.6,2.2,O);E(13,11,8,2.6,'#8a5cd8');E(12,10.6,4,1.2,'#c8a8ff');for(const x of[10,15]){px(x,6,'#dff4fa');px(x+1,4,'#dff4fa');px(x,2,'#dff4fa')}R(9,15,8,3,'#7cdc70')})},
+ granizado:{fruto:d(28,30,()=>{P([[7,10],[21,10],[19,28],[9,28]],'#a8e0f4');E(14,10,7,5,'#dff4fa');E(12,8,3,2,'#fff');P([[8,17],[20,17],[19,28],[9,28]],'#4f9ec4');R(17,0,2,13,'#e8305a');for(const y of[2,6,10])R(17,y,2,2,'#fff');P([[10,21],[16,19],[18,21],[16,24]],'#dff4fa')})},
+ crema:{fruto:d(28,28,()=>{cuenco('#f08a2c','#ffb860','#5a48b4');px(10,13,O);px(18,13,O);R(12,15,5,1,O);R(21,8,2,6,'#d8d0f0')})},
+ caldo:{fruto:d(28,28,()=>{cuenco('#e8c878','#fff0b0','#2fb87a');for(let i=0;i<8;i++)R(18+(i>4?1:0),12+i*2,5,2,i%2?'#fff':'#e8305a');for(const x of[8,12]){px(x,8,'#dff4fa');px(x+1,6,'#dff4fa');px(x,4,'#dff4fa')}})}});
+return{temporada,PLATO,TEMPORADA,CULTIVO,CRUCE,cruza,PRODUCTO,BIEN,BIENES:Object.keys(BIEN),DIB,ORDEN:Object.keys(CULTIVO),tarda,crece,falta,maduro:(h,ya)=>!!h.c&&crece(h,ya)>=1}
 })();

@@ -57,6 +57,13 @@ const S={
  leche(t,n=0){const f=sube(n,494);nota(f,t,.14,.25,{f:f*1.5});nota(f*2,t+.03,.08,.08)},
  queso(t,n=0){nota(150,t,.09,.4,{f:95,eco:0});campana(sube(n,440),t+.03,.12,.4)},
  huevo(t,n=0){const f=sube(n,700);nota(f,t,.07,.28,{f:f*1.35});soplo(t,.02,.12,3000,2000,{eco:0})},
+ miel(t,n=0){const f=sube(n,392);nota(f,t,.18,.22,{f:f*.8});for(let i=0;i<4;i++)nota(220+i*12,t+i*.03,.03,.06,{w:'sawtooth',eco:0});campana(f*2,t+.08,.06,.4)},
+ patata(t,n=0){nota(180,t,.07,.45,{f:110,eco:0});soplo(t,.04,.2,700,300,{eco:0});campana(sube(n,392),t+.04,.05,.3)},
+ trufa(t){[392,523,659,1047].forEach((f,i)=>campana(f,t+i*.06,.1,.8))},
+ zumba(t){for(let i=0;i<9;i++)nota(215+Math.sin(i)*25,t+i*.05,.06,.07,{w:'sawtooth',f:235-Math.sin(i)*25,eco:0})},
+ pico(t){for(const k of[0,.2,.4]){campana(1500,t+k,.05,.15);soplo(t+k,.03,.25,1400,500,{eco:0})}},
+ frie(t){for(let i=0;i<14;i++)soplo(t+i*.04+Math.random()*.02,.03,.12+Math.random()*.1,5200,3000,{eco:0});nota(200,t,.08,.3,{f:120,eco:0})},
+ plato(t){campana(1319,t,.14,.9);campana(1760,t+.12,.12,.9);soplo(t,.03,.15,3000,1500,{eco:0})},
  cruce(t){[660,880,1100,1320,1760].forEach((f,i)=>campana(f,t+i*.06,.11,.8));soplo(t,.5,.1,900,6000,{a:.2})},
  gigante(t){nota(90,t,.4,.6,{f:45});soplo(t,.25,.4,1600,300);for(let i=0;i<9;i++)campana(sube(i,523),t+.08+i*.05,.09,.4)},
  siesta(t){[659,587,494,392].forEach((f,i)=>campana(f,t+i*.16,.08,.9))},
@@ -78,7 +85,7 @@ const compas=()=>{if(!ac||ac.state!=='running')return;const ya=ac.currentTime;if
  // El campo: pájaros de día, grillos de noche
  if(api.si&&ya>ani){if(api.noche>.5){const f=4200+Math.random()*400;for(let j=0;j<2+Math.random()*2;j++)for(let i=0;i<4;i++)nota(f,ya+.05+j*.28+i*.03,.018,.014,{eco:0});ani=ya+.9+Math.random()*2.2}
   else{const f=2200+Math.random()*1500,n=2+Math.random()*4|0;for(let i=0;i<n;i++)nota(f*(1+Math.random()*.25),ya+.05+i*.11,.06,.016,{f:f*(1.15+Math.random()*.3)});ani=ya+3+Math.random()*7}}};
-const TACTO={cruce:()=>[10,40,10,40,40],gigante:()=>[50,40,20],pozo:()=>[8,500,20],foto:()=>[10,60,15],leche:()=>9,queso:()=>16,huevo:()=>7,cloc:()=>[6,60,14],chilla:()=>[5,30,5],sello:()=>25,cobra:()=>[8,30,8],logro:()=>[15,60,15,60,40],obra:()=>[20,120,20,120,20],papel:()=>6,rompe:()=>[6,30,6,30,6],motor:()=>[30,40,30,40,30],toque:()=>8,sembrar:()=>14,tomate:()=>9,ovillo:()=>[5,20,5],sardina:()=>[8,25,6],cascabel:()=>[4,22,4,22,4],caja:()=>18,gatera:()=>8,polo:()=>7,calabaza:()=>20,bufanda:()=>[4,14,4,14,4],semilla:()=>[12,60,12,60,30],puerta:()=>[12,130,12,130,12],claxon:()=>[40,60,40],miau:()=>20,hojas:()=>10,agua:()=>10,toc:()=>10,pato:()=>[10,60,10]};
+const TACTO={cruce:()=>[10,40,10,40,40],miel:()=>9,patata:()=>14,trufa:()=>[10,40,20],zumba:()=>[4,10,4,10,4,10,4],pico:()=>[12,180,12,180,12],frie:()=>[6,20,6,20,6,20,6],plato:()=>[10,80,14],gigante:()=>[50,40,20],pozo:()=>[8,500,20],foto:()=>[10,60,15],leche:()=>9,queso:()=>16,huevo:()=>7,cloc:()=>[6,60,14],chilla:()=>[5,30,5],sello:()=>25,cobra:()=>[8,30,8],logro:()=>[15,60,15,60,40],obra:()=>[20,120,20,120,20],papel:()=>6,rompe:()=>[6,30,6,30,6],motor:()=>[30,40,30,40,30],toque:()=>8,sembrar:()=>14,tomate:()=>9,ovillo:()=>[5,20,5],sardina:()=>[8,25,6],cascabel:()=>[4,22,4,22,4],caja:()=>18,gatera:()=>8,polo:()=>7,calabaza:()=>20,bufanda:()=>[4,14,4,14,4],semilla:()=>[12,60,12,60,30],puerta:()=>[12,130,12,130,12],claxon:()=>[40,60,40],miau:()=>20,hojas:()=>10,agua:()=>10,toc:()=>10,pato:()=>[10,60,10]};
 for(const k in S)api[k]=(x,espera=0)=>{if(TACTO[k])api.vibra(TACTO[k](x));if(!api.si)return;try{montar();const va=()=>S[k](ac.currentTime+.005+espera,x);if(ac.state==='running')va();else ac.resume().then(()=>{if(k!=='paso')va()})}catch{}};
 api.campo=()=>{try{montar();ac.resume();reloj??=setInterval(compas,250)}catch{}};
 api.pausa=v=>{if(ac)v?ac.suspend():ac.resume()};

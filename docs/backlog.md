@@ -110,10 +110,13 @@ No se empieza una etapa sin cerrar la anterior. Las cuatro primeras forman la pr
 
 - **Adornos (hecha).** Veintiuno, entre losas de 10 bigotes y el tractor de la foto, que cuesta 8.000. Se compran con el botón de la maceta, se arrastran a cualquier sitio libre y se pueden girar, mover y guardar sin perder nada. El gato usa algunos por su cuenta. Los cuatro de temporada solo se consiguen con la meta de la semana.
 
+- **Al otro lado del camino (hecha).** Tres construcciones nuevas, cada una con su manera de funcionar:
+  - **Colmenas:** hacen miel según lo que cosechas, no según el tiempo.
+  - **Topos mineros:** se van de expedición 20 minutos, 2 horas u 8 horas y traen patatas y, a veces, una trufa.
+  - **La cocina de Octavia,** una araña con ocho manos: 11 recetas, cuatro de ellas de temporada. Los platos valen bastante más que sus ingredientes y también los piden en el tablón.
+
 ## Más adelante
 
-- Más animales y construcciones (de Gabriel).
-- Recetas con lo que se produce.
 - Cultivos de luna, que solo crecen de noche.
 - Lluvia: todo crece más rápido y el gato trabaja con paraguas y de mal humor.
 - El pez del estanque, que da consejos de huerta casi todos malos.

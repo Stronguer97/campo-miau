@@ -36,7 +36,7 @@ const ACERTIJO=[
  ['Se me ha deshecho el jersey. No tengo jersey.','ovillo punto'],['Algo blandito. Estoy pasando una época.','ovillo'],['Algo con lo que salir en una boda sin ir vestido.','cascabel'],
  ['Quiero manchar una camisa que no es mía.','tomate'],['Algo donde meterme cuando llaman a la puerta.','caja'],['Algo con espinas, pero cariñoso.','sardina'],['Algo que se enrede. Tengo la tarde libre.','ovillo'],
  ['Algo blanco que no sea mi conciencia.','leche huevo'],['Algo que huela fatal y cueste caro.','queso'],['Algo que se rompa si me río.','huevo'],['Un desayuno. Sin cocinar, que mancha.','leche queso tomate'],['Algo con agujeros. Para mirar por ellos.','queso'],
- ['Algo que me haga ver doble. Con receta.','gatera'],['Algo frío. Estoy hecho un flan y no es temporada.','polo'],['Alguien que me mire fijamente mientras ceno.','calabaza'],['Algo largo que no sea una conversación.','bufanda'],['Tengo el cuello al aire y el orgullo también.','bufanda']
+ ['Algo que me haga ver doble. Con receta.','gatera'],['Algo frío. Estoy hecho un flan y no es temporada.','polo'],['Alguien que me mire fijamente mientras ceno.','calabaza'],['Algo largo que no sea una conversación.','bufanda'],['Tengo el cuello al aire y el orgullo también.','bufanda'],['Algo que tiemble más que yo.','flan'],['Algo dulce que pique si lo robas.','miel'],['Algo que lleve cebolla y discusión.','tortilla'],['Algo feo, negro y carísimo. No hablo de mi cuñado.','trufa'],['Algo que haya vivido bajo tierra y no se queje.','patata trufa'],['Un plato de cuchara, que me lo recomiendan.','gazpacho crema caldo']
 ].map(([t,v])=>({t,vale:v.split(' ')}));
 const NO=['Frío, frío.','De eso ya tengo. Y no me gusta.','Casi. Por la otra punta.','¿Me ves cara de querer eso?','No. Pero gracias por intentarlo mal.','Eso se lo das a Eusebio.'];
 
@@ -70,6 +70,13 @@ const MISION=[
  {id:'conced',t:'Concede 3 peticiones a las ratas',de:3,n:cue('concede'),big:250},
  {id:'obedece',t:'Obedece 3 veces a Doña Clo',de:3,n:cue('obedece'),big:250},
  {id:'envio30',t:'Envía 30 encargos',de:30,n:cue('envia'),big:400},
+ {id:'colmena',t:'Trae las colmenas',de:1,n:S=>S.ab.niv,big:250},
+ {id:'topos',t:'Contrata a los topos',de:1,n:S=>S.to.niv,big:350},
+ {id:'cocina',t:'Alquila la cocina de Octavia',de:1,n:S=>S.co.niv,big:350},
+ {id:'platos5',t:'Cocina 5 platos',de:5,n:cue('cocina'),big:400},
+ {id:'miel',t:'Recoge 20 tarros de miel',de:20,n:rec('miel'),big:400},
+ {id:'patatas',t:'Recoge 60 patatas',de:60,n:rec('patata'),big:500},
+ {id:'recetas',t:'Cocina 6 recetas distintas',de:6,n:S=>Object.keys(Cultivos.PLATO).filter(c=>S.rec[c]).length,big:800},
  {id:'pozo',t:'Tira tres cosas al pozo',de:3,n:cue('pozo'),big:100},
  {id:'cruce4',t:'Descubre los cuatro cruces',de:4,n:S=>Object.keys(S.alb).length,big:600},
  {id:'huerto6',t:'Compra el sexto huerto',de:6,n:S=>S.huertos.length,big:300},
@@ -94,6 +101,9 @@ const ORDEN=[
  {t:'Los huevos no se recogen solos. Lo he comprobado.',q:'Recoge 10 huevos',de:10,n:rec('huevo')}];
 const CLO={bien:['Correcto. No te acostumbres.','Has tardado, pero bien.','Te subo de categoría. A becario.'],
  toca:['Está empollando un plan.','Te ha contado los bigotes. Le falta uno.','Ha puesto un huevo mirándote fijamente.','Cloc. Eso es que no.'],clo:['Doña Clo no se toca. Se saluda.','Ha apuntado tu nombre.','«Más brío», dice. Creo.']};
+const ABEJA=['Bzz. Eso es que trabajes tú primero.','La reina recibe de diez a once. Hoy no.','Bzz bzz. Traducido: flores.','Dicen que la miel no se regala. Se negocia.'];
+const TOPO={dentro:['¿Eres tú? Hola. Estoy aquí. ¿Dónde es aquí?','Listos para salir. Bueno, para bajar.','He soñado con un túnel. Otra vez.'],fuera:['No hay nadie. Se oye un «uy» muy lejos.','Han dejado una nota. Está en blanco. No ven.'],vuelven:['Han vuelto los topos. Más o menos por su sitio.','Los topos traen patatas y barro. Sobre todo, barro.'],toca:['Te ha saludado. A ti no, a la farola.','Lleva casco. El casco lleva linterna. No le sirve.','Dice que huele a gato. Muy fino.']};
+const OCTAVIA={hola:['Pasa. No toques nada. Yo toco todo.','Con ocho manos y aún me falta una.','Hoy cocino con el corazón. Y con cuatro sartenes.','Las moscas, fuera. Es cuestión de respeto.'],va:['Al fuego. No mires, que se corta.','Marchando. Vete a sembrar.','Eso sí es género.'],sale:['Sopla, que quema.','Emplatado con seis manos. Las otras dos aplauden.','Que lo prueben y se callen.']};
 /* Lo que aparece bajo la barriga después de la siesta. El último número son los bigotes que dan por ello */
 const HALLAZGO={
  calcetin:['Un calcetín humano','Solo hay uno. Siempre hay solo uno.',25],llave:['Una llave','No abre nada. La has probado en todo.',30],boton:['Un botón','Alguien va por ahí con la camisa abierta.',20],
@@ -108,5 +118,5 @@ const TEMP={
  invierno:{t:'Ha nevado. Las patas lo han notado primero.',suelto:['No siento las almohadillas.','El muñeco de nieve me cae bien. Escucha.','He dejado huellas. Eran mías.'],arbol:['Está pelado. Bajo la nieve, digno.','Te ha caído nieve en el cogote. Aposta.','No está muerto. Está de siesta larga.']}};
 const POZO={igual:['Ha vuelto. Mojado, pero digno.','El pozo dice que no lo quiere.'],mejor:['El pozo se ha equivocado a tu favor.','Alguien de abajo tiene buen gusto.'],peor:['El pozo cobra comisión.','Se ha quedado lo bueno. Es lo que hay.'],nada:['Gracias, ha dicho una voz. Y ya.','Se ha oído masticar.'],lleno:'El pozo cierra por hoy. Tiene horario.'};
 const ESPANTA=['No se mueve. Da penilla.','Lleva corbata. Querrá venderte algo.','Los pájaros le traen comida.','Nadie sabe qué es. Mide como un armario.','Ha parpadeado. No. Sí. No.','¿Antes miraba para allá?'];
-return{TEMP,HALLAZGO,POZO,ESPANTA,LECHE,PETICION,RATA,ORDEN,CLO,GENTE,CASINO,ACERTIJO,NO,MISION}
+return{ABEJA,TOPO,OCTAVIA,TEMP,HALLAZGO,POZO,ESPANTA,LECHE,PETICION,RATA,ORDEN,CLO,GENTE,CASINO,ACERTIJO,NO,MISION}
 })();
