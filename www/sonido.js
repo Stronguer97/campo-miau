@@ -32,6 +32,10 @@ const S={
  sardina(t,n){for(let i=0;i<3;i++)nota(600+Math.random()*700,t+i*.03,.05,.09,{f:1500,eco:0});soplo(t,.1,.18,2400,900);campana(sube(n),t+.03,.07,.3)},
  cascabel(t,n){for(let i=0;i<4;i++)campana(2400+Math.random()*1400,t+i*.045,.035,.16);campana(sube(n),t,.06,.4)},
  caja(t,n){nota(140,t,.07,.45,{f:80,eco:0});soplo(t,.06,.28,900,300,{eco:0});campana(sube(n),t+.05,.07,.3)},
+ gatera(t,n){for(let i=0;i<4;i++)soplo(t+i*.03,.05,.1,3200+i*400,2000,{eco:0});nota(sube(n),t,.16,.13,{f:sube(n)*1.12});campana(sube(n)*1.5,t+.08,.04,.4)},
+ polo(t,n){soplo(t,.03,.3,5200,3800,{eco:0});campana(sube(n)*2,t,.06,.3);campana(sube(n)*3,t+.05,.03,.3)},
+ calabaza(t,n){nota(170,t,.11,.5,{f:100,eco:0});nota(230,t+.03,.08,.2,{f:150});campana(sube(n),t+.06,.06,.3)},
+ bufanda(t,n){for(let i=0;i<5;i++)soplo(t+i*.022,.03,.12,900+i*350,700+i*350,{eco:0});nota(sube(n),t+.03,.12,.14,{w:'triangle'})},
  cesta(t,n=0){nota(300+Math.min(n,20)*12,t,.05,.1,{f:200,eco:0});soplo(t,.02,.08,1500,900,{eco:0})},
  semilla(t){[523,659,784,1047,1319].forEach((f,i)=>{campana(f,t+i*.085,.1,.5);nota(f/2,t+i*.085,.16,.05,{w:'square'})});[523,659,784].forEach(f=>campana(f,t+.45,.055,1.4))},
  // cosas que tocar
@@ -74,7 +78,7 @@ const compas=()=>{if(!ac||ac.state!=='running')return;const ya=ac.currentTime;if
  // El campo: pájaros de día, grillos de noche
  if(api.si&&ya>ani){if(api.noche>.5){const f=4200+Math.random()*400;for(let j=0;j<2+Math.random()*2;j++)for(let i=0;i<4;i++)nota(f,ya+.05+j*.28+i*.03,.018,.014,{eco:0});ani=ya+.9+Math.random()*2.2}
   else{const f=2200+Math.random()*1500,n=2+Math.random()*4|0;for(let i=0;i<n;i++)nota(f*(1+Math.random()*.25),ya+.05+i*.11,.06,.016,{f:f*(1.15+Math.random()*.3)});ani=ya+3+Math.random()*7}}};
-const TACTO={cruce:()=>[10,40,10,40,40],gigante:()=>[50,40,20],pozo:()=>[8,500,20],foto:()=>[10,60,15],leche:()=>9,queso:()=>16,huevo:()=>7,cloc:()=>[6,60,14],chilla:()=>[5,30,5],sello:()=>25,cobra:()=>[8,30,8],logro:()=>[15,60,15,60,40],obra:()=>[20,120,20,120,20],papel:()=>6,rompe:()=>[6,30,6,30,6],motor:()=>[30,40,30,40,30],toque:()=>8,sembrar:()=>14,tomate:()=>9,ovillo:()=>[5,20,5],sardina:()=>[8,25,6],cascabel:()=>[4,22,4,22,4],caja:()=>18,semilla:()=>[12,60,12,60,30],puerta:()=>[12,130,12,130,12],claxon:()=>[40,60,40],miau:()=>20,hojas:()=>10,agua:()=>10,toc:()=>10,pato:()=>[10,60,10]};
+const TACTO={cruce:()=>[10,40,10,40,40],gigante:()=>[50,40,20],pozo:()=>[8,500,20],foto:()=>[10,60,15],leche:()=>9,queso:()=>16,huevo:()=>7,cloc:()=>[6,60,14],chilla:()=>[5,30,5],sello:()=>25,cobra:()=>[8,30,8],logro:()=>[15,60,15,60,40],obra:()=>[20,120,20,120,20],papel:()=>6,rompe:()=>[6,30,6,30,6],motor:()=>[30,40,30,40,30],toque:()=>8,sembrar:()=>14,tomate:()=>9,ovillo:()=>[5,20,5],sardina:()=>[8,25,6],cascabel:()=>[4,22,4,22,4],caja:()=>18,gatera:()=>8,polo:()=>7,calabaza:()=>20,bufanda:()=>[4,14,4,14,4],semilla:()=>[12,60,12,60,30],puerta:()=>[12,130,12,130,12],claxon:()=>[40,60,40],miau:()=>20,hojas:()=>10,agua:()=>10,toc:()=>10,pato:()=>[10,60,10]};
 for(const k in S)api[k]=(x,espera=0)=>{if(TACTO[k])api.vibra(TACTO[k](x));if(!api.si)return;try{montar();const va=()=>S[k](ac.currentTime+.005+espera,x);if(ac.state==='running')va();else ac.resume().then(()=>{if(k!=='paso')va()})}catch{}};
 api.campo=()=>{try{montar();ac.resume();reloj??=setInterval(compas,250)}catch{}};
 api.pausa=v=>{if(ac)v?ac.suspend():ac.resume()};

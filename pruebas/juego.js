@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),pat
 const tipo={'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webp':'image/webp','.woff2':'font/woff2'};
 const s=http.createServer((q,r)=>fs.readFile(path.join(raiz,path.normalize(q.url.split('?')[0])),(e,d)=>{r.writeHead(e?404:200,{'content-type':tipo[path.extname(q.url.split('?')[0])]||'text/plain'});r.end(d)})).listen(0,'127.0.0.1',async()=>{
  const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),url=`http://127.0.0.1:${s.address().port}/index.html`,fallos=[];
- const abre=async(cx,q='')=>{const p=await cx.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>fallos.push(e.message));p.on('console',m=>m.type()==='error'&&fallos.push(m.text()));await p.goto(url+q);await p.waitForSelector('#eIn:not([disabled])',{timeout:20000});return p};
+ const abre=async(cx,q='')=>{const p=await cx.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>fallos.push(e.message));p.on('console',m=>m.type()==='error'&&fallos.push(m.text()));await p.goto(url+(q?q+'&':'?')+(q.includes('tem=')?'':'tem=invierno'));await p.waitForSelector('#eIn:not([disabled])',{timeout:20000});return p};
  const foto=(p,n)=>sale&&p.screenshot({path:`${sale}/${n}.png`}),E=(p,f,a)=>p.evaluate(f,a);
  const entra=async p=>{await p.click('#eIn');await p.waitForFunction(()=>document.documentElement.dataset.v==='granja');await p.waitForTimeout(700)};
  // Dedo por encima de una lista de puntos, a saltos largos como un gesto rápido
@@ -33,6 +33,9 @@ const s=http.createServer((q,r)=>fs.readFile(path.join(raiz,path.normalize(q.url
   // tablón: se envía el primer encargo, llega el dinero, la nota se repone y la furgoneta sale
   await p.click('#hMis.lista');await p.click('#lTab');await foto(p,'6-tablon');await p.click('#envia');await p.waitForSelector('.nota.vacia');S=await E(p,()=>Campo.S);assert.equal(S.cesta.ovillo,6);assert.equal(S.big,55);assert.equal(S.n.envia,1);assert(S.tab[0].espera>Date.now());
   await p.click('.nota.n2');await p.click('#quita');await p.waitForTimeout(600);assert.equal(await p.locator('.nota.vacia').count(),2);await p.click('.x');
+  // la temporada se anuncia tras el primer encargo, da su semilla y tiene una meta
+  await p.waitForSelector('#tz');await foto(p,'6b-temporada');await p.click('dialog .oro');S=await E(p,()=>Campo.S);assert.match(S.tem.id,/^invierno/);assert(await E(p,()=>Campo.tiene('bufanda')&&!Campo.tiene('polo')));assert.equal(await p.locator('.saco[data-c=bufanda]').count(),1);
+  await E(p,()=>{Campo.S.rec.bufanda=45;Negocio.misiones()});await foto(p,'6c-misiones');await p.click('[data-m=tem]');S=await E(p,()=>Campo.S);assert.equal(S.big,555);assert.equal(S.tem.hecho,1);assert.equal(await p.locator('li.tem').count(),0);await p.click('.x');await E(p,()=>{Campo.S.big=55;Campo.S.n.ganado-=500});
   // una semilla de premio
   await p.click('#hMis.lista');await p.waitForTimeout(200);await p.click('#hCes');await foto(p,'7-furgoneta');await p.click('[data-v=tomate][data-n="1"]');S=await E(p,()=>Campo.S);assert.equal(S.cesta.tomate,26);assert.equal(S.big,77);await p.click('.x');
   for(let k=0;k<2;k++){await p.click('#hMis.lista');await p.waitForTimeout(300)}await p.waitForSelector('dialog[open] #rg',{timeout:5000});await p.click('dialog .oro');await p.waitForTimeout(400);S=await E(p,()=>Campo.S);assert.equal(S.sems.sardina,1);
@@ -72,6 +75,10 @@ const s=http.createServer((q,r)=>fs.readFile(path.join(raiz,path.normalize(q.url
   // de noche, con todos los cultivos y en un móvil estrecho
   const cn=await b.newContext({viewport:{width:360,height:640},deviceScaleFactor:2});await cn.addInitScript(()=>{const t=Date.now()-9e7;localStorage.campomiau1=JSON.stringify({v:1,total:130,huertos:[{c:'caja',t,q:0},{c:'cascabel',t,q:0},{c:'sardina',t,q:0}],raro:7,pasos:{cosecho:1,llego:1}})});
   p=await abre(cn,'?luz=2');await foto(p,'10-entrada-noche');await entra(p);await foto(p,'11-noche');pl=await E(p,()=>Granja.plantas.map(a=>a.slice(1)));assert.equal(pl.length,22);await pasa(p,pl,2);await foto(p,'12-noche-cosecha');S=await E(p,()=>Campo.S);assert.equal(S.total,152);assert.deepEqual(S.sems,{sardina:1,cascabel:1,caja:1},'las semillas de la 0.1.1 se conservan');assert.equal(S.raro,7,'lo desconocido se conserva');await p.close();
+  // las demás temporadas también abren; lo sembrado en otra semana se recoge igual
+  {const ct=await b.newContext({viewport:{width:390,height:844}});await ct.addInitScript(()=>{localStorage.campomiau1=JSON.stringify({v:1,total:9,big:5,cesta:{},huertos:['gatera','polo','calabaza'].map(c=>({c,t:Date.now()-9e7,q:0})),pasos:{cosecho:1,llego:1}})});for(const t of['primavera','verano','otono']){p=await abre(ct,'?luz=0&tem='+t);await entra(p);await foto(p,'14-'+t);if(t==='otono'){for(let k=0;k<3;k++){pl=await E(p,()=>Granja.plantas.map(a=>a.slice(1)));if(pl.length)await pasa(p,pl,3)}S=await E(p,()=>Campo.S);assert.deepEqual([S.cesta.gatera,S.cesta.polo,S.cesta.calabaza],[9,9,9])}await p.close()}}
+  // el calendario: cada lunes cambia y a las cuatro semanas se repite
+  p=await abre(await b.newContext(),'?tem=no');assert.deepEqual(await E(p,()=>[[2026,11,31],[2027,0,3],[2027,0,4],[2027,0,11],[2027,0,18],[2027,0,25],[2027,3,1]].map(d=>Cultivos.temporada(new Date(...d,12)).k)),['invierno','invierno','primavera','verano','otono','invierno','primavera']);await p.close();
   // partida rota: se aparta y se empieza de nuevo
   const cr=await b.newContext();await cr.addInitScript(()=>{localStorage.campomiau1='{roto'});p=await abre(cr);assert.equal(await E(p,()=>Campo.S.total),0);assert.equal(await E(p,()=>localStorage['campomiau1-rota']),'{roto');await p.close();
   // dentro del móvil: avisa de la versión nueva al abrir y deja seguir; sin conexión también se entra

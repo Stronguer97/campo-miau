@@ -35,7 +35,8 @@ const ACERTIJO=[
  ['Un regalo para quien lo tiene todo menos casa.','caja'],['Algo del mar que no haya visto el mar.','sardina'],['Algo para que mi cuñado no me pille por la espalda.','cascabel'],
  ['Se me ha deshecho el jersey. No tengo jersey.','ovillo punto'],['Algo blandito. Estoy pasando una época.','ovillo'],['Algo con lo que salir en una boda sin ir vestido.','cascabel'],
  ['Quiero manchar una camisa que no es mía.','tomate'],['Algo donde meterme cuando llaman a la puerta.','caja'],['Algo con espinas, pero cariñoso.','sardina'],['Algo que se enrede. Tengo la tarde libre.','ovillo'],
- ['Algo blanco que no sea mi conciencia.','leche huevo'],['Algo que huela fatal y cueste caro.','queso'],['Algo que se rompa si me río.','huevo'],['Un desayuno. Sin cocinar, que mancha.','leche queso tomate'],['Algo con agujeros. Para mirar por ellos.','queso']
+ ['Algo blanco que no sea mi conciencia.','leche huevo'],['Algo que huela fatal y cueste caro.','queso'],['Algo que se rompa si me río.','huevo'],['Un desayuno. Sin cocinar, que mancha.','leche queso tomate'],['Algo con agujeros. Para mirar por ellos.','queso'],
+ ['Algo que me haga ver doble. Con receta.','gatera'],['Algo frío. Estoy hecho un flan y no es temporada.','polo'],['Alguien que me mire fijamente mientras ceno.','calabaza'],['Algo largo que no sea una conversación.','bufanda'],['Tengo el cuello al aire y el orgullo también.','bufanda']
 ].map(([t,v])=>({t,vale:v.split(' ')}));
 const NO=['Frío, frío.','De eso ya tengo. Y no me gusta.','Casi. Por la otra punta.','¿Me ves cara de querer eso?','No. Pero gracias por intentarlo mal.','Eso se lo das a Eusebio.'];
 
@@ -97,7 +98,13 @@ const HALLAZGO={
  bocadillo:['Medio bocadillo','El otro medio lo has soñado.',25],tuerca:['Una tuerca del tractor','Del que salía en la foto.',45],dado:['Un dado','Huele a casino. Solo sale el dos.',40],
  mapa:['Un mapa del tesoro','Lleva justo a donde estabas dormido.',50],gafas:['Unas gafas','Ahora ves los tomates más caros.',35],carta:['Una carta sin abrir','Pone «No abrir». Ya la has abierto.',35],
  peine:['Un peine','No te das por aludido.',25],trofeo:['Un trofeo','Segundo premio en una carrera de uno.',60],cola:['Una cola','Era la tuya. Qué susto.',15]};
+/* Temporadas: cómo se anuncia cada una, qué dice el gato y qué contesta el árbol al tocarlo */
+const TEMP={
+ primavera:{t:'Todo florece. Tu nariz también.',suelto:['Ha salido una flor. Me la he comido.','Me pica la nariz. Es amor o polen.'],arbol:['Está en flor. Ni se te ocurra estornudar.','Huele a colonia de señora.','Si cae un pétalo, yo no he sido.']},
+ verano:{t:'Hace un calor de siesta. O sea, bueno.',suelto:['Se puede freír un huevo en la furgoneta. Lo sé.','Busco sombra. Pago en pelo.'],arbol:['Naranjas. Los gatos no comen naranjas.','Si cae una, yo no he sido.','A este ya te has subido. Bajar es otra cosa.']},
+ otono:{t:'Caen las hojas y las ganas de trabajar.',suelto:['He ordenado las hojas en un montón. Me he tirado encima.','Cruje todo. Incluido yo.'],arbol:['Se está quedando calvo. No se lo digas.','Otra hoja menos. Las cuenta.','Hojas naranjas. Pegan contigo.']},
+ invierno:{t:'Ha nevado. Las patas lo han notado primero.',suelto:['No siento las almohadillas.','El muñeco de nieve me cae bien. Escucha.','He dejado huellas. Eran mías.'],arbol:['Está pelado. Bajo la nieve, digno.','Te ha caído nieve en el cogote. Aposta.','No está muerto. Está de siesta larga.']}};
 const POZO={igual:['Ha vuelto. Mojado, pero digno.','El pozo dice que no lo quiere.'],mejor:['El pozo se ha equivocado a tu favor.','Alguien de abajo tiene buen gusto.'],peor:['El pozo cobra comisión.','Se ha quedado lo bueno. Es lo que hay.'],nada:['Gracias, ha dicho una voz. Y ya.','Se ha oído masticar.'],lleno:'El pozo cierra por hoy. Tiene horario.'};
 const ESPANTA=['No se mueve. Da penilla.','Lleva corbata. Querrá venderte algo.','Los pájaros le traen comida.','Nadie sabe qué es. Mide como un armario.','Ha parpadeado. No. Sí. No.','¿Antes miraba para allá?'];
-return{HALLAZGO,POZO,ESPANTA,LECHE,PETICION,RATA,ORDEN,CLO,GENTE,CASINO,ACERTIJO,NO,MISION}
+return{TEMP,HALLAZGO,POZO,ESPANTA,LECHE,PETICION,RATA,ORDEN,CLO,GENTE,CASINO,ACERTIJO,NO,MISION}
 })();

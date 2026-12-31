@@ -34,5 +34,6 @@ Este juego sigue la guía del universo en su commit `2305b29` (31-12-2026).
 - En `arte/granja.js`, un mueble con `solo:'solar'` o `solo:'hecho'` es la cara sin construir o construida del mismo sitio, y `suelo_q` y `suelo_g` son trozos de suelo con la sombra de lo construido.
 - `www/img/` no se edita a mano: sale de la escena 3D de `arte/` con `sh arte/generar.sh`. El icono, con `node arte/icono.js`.
 - Prueba antes de publicar: `node pruebas/juego.js [carpeta para capturas]`. Mira también las capturas.
-- `?luz=0`, `1` o `2` en la dirección fuerza día, atardecer o noche.
+- `?luz=0`, `1` o `2` en la dirección fuerza día, atardecer o noche. `?tem=primavera`, `verano`, `otono` o `invierno` fuerza la temporada.
+- Hay doce juegos de imágenes: cuatro temporadas por tres luces. Todas las piezas miden igual en las doce; si no, `arte/empaquetar.py` avisa.
 - Al llegar algo a `main` se publica una versión, salvo que solo cambien documentos, `arte/` o `pruebas/`. **Las novedades que lee Gabriel son el mensaje del commit:** fusiona con squash y escríbelo para quien juega.
