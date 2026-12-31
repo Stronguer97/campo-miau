@@ -36,7 +36,7 @@ const ACERTIJO=[
  ['Se me ha deshecho el jersey. No tengo jersey.','ovillo punto'],['Algo blandito. Estoy pasando una época.','ovillo'],['Algo con lo que salir en una boda sin ir vestido.','cascabel'],
  ['Quiero manchar una camisa que no es mía.','tomate'],['Algo donde meterme cuando llaman a la puerta.','caja'],['Algo con espinas, pero cariñoso.','sardina'],['Algo que se enrede. Tengo la tarde libre.','ovillo'],
  ['Algo blanco que no sea mi conciencia.','leche huevo'],['Algo que huela fatal y cueste caro.','queso'],['Algo que se rompa si me río.','huevo'],['Un desayuno. Sin cocinar, que mancha.','leche queso tomate'],['Algo con agujeros. Para mirar por ellos.','queso'],
- ['Algo que me haga ver doble. Con receta.','gatera'],['Algo frío. Estoy hecho un flan y no es temporada.','polo'],['Alguien que me mire fijamente mientras ceno.','calabaza'],['Algo largo que no sea una conversación.','bufanda'],['Tengo el cuello al aire y el orgullo también.','bufanda'],['Algo que tiemble más que yo.','flan'],['Algo dulce que pique si lo robas.','miel'],['Algo que lleve cebolla y discusión.','tortilla'],['Algo feo, negro y carísimo. No hablo de mi cuñado.','trufa'],['Algo que haya vivido bajo tierra y no se queje.','patata trufa'],['Un plato de cuchara, que me lo recomiendan.','gazpacho crema caldo']
+ ['Algo que me haga ver doble. Con receta.','gatera'],['Algo frío. Estoy hecho un flan y no es temporada.','polo'],['Alguien que me mire fijamente mientras ceno.','calabaza'],['Algo largo que no sea una conversación.','bufanda'],['Tengo el cuello al aire y el orgullo también.','bufanda'],['Algo que tiemble más que yo.','flan'],['Algo del cielo para mojar en leche.','luna'],['Algo dulce que pique si lo robas.','miel'],['Algo que lleve cebolla y discusión.','tortilla'],['Algo feo, negro y carísimo. No hablo de mi cuñado.','trufa'],['Algo que haya vivido bajo tierra y no se queje.','patata trufa'],['Un plato de cuchara, que me lo recomiendan.','gazpacho crema caldo']
 ].map(([t,v])=>({t,vale:v.split(' ')}));
 const NO=['Frío, frío.','De eso ya tengo. Y no me gusta.','Casi. Por la otra punta.','¿Me ves cara de querer eso?','No. Pero gracias por intentarlo mal.','Eso se lo das a Eusebio.'];
 
@@ -70,6 +70,8 @@ const MISION=[
  {id:'conced',t:'Concede 3 peticiones a las ratas',de:3,n:cue('concede'),big:250},
  {id:'obedece',t:'Obedece 3 veces a Doña Clo',de:3,n:cue('obedece'),big:250},
  {id:'envio30',t:'Envía 30 encargos',de:30,n:cue('envia'),big:400},
+ {id:'sobre1',t:'Siembra un sobre sin etiqueta',de:1,n:cue('sobre'),big:80},
+ {id:'pez1',t:'Pide otro consejo al pez',de:1,n:cue('pez'),big:60},
  {id:'colmena',t:'Trae las colmenas',de:1,n:S=>S.ab.niv,big:250},
  {id:'topos',t:'Contrata a los topos',de:1,n:S=>S.to.niv,big:350},
  {id:'cocina',t:'Alquila la cocina de Octavia',de:1,n:S=>S.co.niv,big:350},
@@ -81,6 +83,9 @@ const MISION=[
  {id:'cruce4',t:'Descubre los cuatro cruces',de:4,n:S=>Object.keys(S.alb).length,big:600},
  {id:'huerto6',t:'Compra el sexto huerto',de:6,n:S=>S.huertos.length,big:300},
  {id:'adorno12',t:'Ten 12 adornos puestos',de:12,n:S=>S.ador.length,big:400},
+ {id:'caso',t:'Resuelve el caso de las huellas',de:7,n:cue('huella'),big:500},
+ {id:'luna',t:'Envía 40 encargos',de:40,n:cue('envia'),sem:'luna'},
+ {id:'lunas',t:'Recoge 18 medias lunas',de:18,n:rec('luna'),big:800},
  {id:'rico',t:'Gana 10.000 bigotes en total',de:1e4,n:cue('ganado'),big:1000}
 ];
 const LECHE=['Leche. No me digas de quién.','La clientela repite. Yo no pregunto.','Leche para la barra. Si maúlla, no la quiero.'];
@@ -116,7 +121,13 @@ const TEMP={
  verano:{t:'Hace un calor de siesta. O sea, bueno.',suelto:['Se puede freír un huevo en la furgoneta. Lo sé.','Busco sombra. Pago en pelo.'],arbol:['Naranjas. Los gatos no comen naranjas.','Si cae una, yo no he sido.','A este ya te has subido. Bajar es otra cosa.']},
  otono:{t:'Caen las hojas y las ganas de trabajar.',suelto:['He ordenado las hojas en un montón. Me he tirado encima.','Cruje todo. Incluido yo.'],arbol:['Se está quedando calvo. No se lo digas.','Otra hoja menos. Las cuenta.','Hojas naranjas. Pegan contigo.']},
  invierno:{t:'Ha nevado. Las patas lo han notado primero.',suelto:['No siento las almohadillas.','El muñeco de nieve me cae bien. Escucha.','He dejado huellas. Eran mías.'],arbol:['Está pelado. Bajo la nieve, digno.','Te ha caído nieve en el cogote. Aposta.','No está muerto. Está de siesta larga.']}};
+const PEZ={hola:'Soy un pez. No concedo deseos. Doy consejos, que salen más baratos.',consejo:['Riega con leche. Las plantas te lo agradecerán en silencio.','Si un tomate te mira, tú míralo más.','Nunca siembres un martes. Ni ningún otro día.','El dinero no da la felicidad. Dámelo a mí y lo comprobamos.','Las gallinas mienten. Todas. Sobre todo la del bolso.','Dos huertos que se tocan se acaban contando cosas.','Entierra una sardina y te saldrá un familiar.','Duerme siempre junto a lo que ya está maduro. Hazme caso en esto.','Las trufas están abajo. De nada.','Para que llueva, tiende la ropa.','A la araña no le digas que está sosa. A la comida tampoco.','Yo una vez salí del agua. Mal. Muy mal.','Si te sobra algo, tíralo al pozo. Vive un primo mío.','El espantapájaros tiene la cartera floja. Yo no he dicho nada.','No aceptes consejos de un pez.']};
+// El caso de las huellas: una pista cada mañana. La última resuelve el misterio
+const CASO=[['Huellas en el huerto','Cuatro patas y dedos redondos. Quien sea, pisa con estilo.'],['Un pelo','Lo has comparado con el de todos los vecinos. No es de nadie. Qué raro: te falta uno por mirar.'],['Migas de queso','Las ratas tienen coartada. A esa hora estaban reunidas, quejándose.'],['Un ronquido','Eusebio oyó roncar a alguien que iba andando. Eusebio oye muchas cosas.'],['La manta','Tu manta está llena de tierra. Alguien ha entrado en tu cama. Qué miedo.'],['El testigo','El espantapájaros lo vio todo. No suelta prenda. Mira a tu gato y tose.'],['Caso resuelto','Era tu gato. Anda dormido, riega dormido y se come el queso dormido. Se ha detenido a sí mismo y se ha soltado por buen comportamiento.']];
+const SONAMBULO=['Esta noche tu gato ha llegado hasta el pozo y ha saludado.','Ha vuelto con una zapatilla. No es suya. No es de nadie.','Ha dado tres vueltas al estanque. El pez se queja.','Ha dormido de pie junto al espantapájaros. Hacían buena pareja.','Ha intentado abrir la furgoneta con una sardina.'];
+const SOBRES=['Alguien los deja en el buzón. No pone qué son. Tampoco pone que sea buena idea.','Huele a semilla. Y a perfume. Y a problema.','Remite: nadie. Destinatario: tú. Contenido: ya se verá.'];
+const LLUVIA={agua:['Llueve. Todo crece más deprisa. Menos mi paciencia.','Agua. Del cielo. Sin avisar.','Está lloviendo. Que nadie me mire las patas.'],nieve:['Nieva a lo bestia. Las plantas, encantadas. Yo no.','Cae nieve. La estoy cazando.'],suelto:['El paraguas es mío. No cabemos dos.','Esto es una ducha. Lo denuncio.','Las plantas crecen más deprisa. Se están aprovechando.','Se me rizan los bigotes.','Trabajo mojado. Cobro doble.']};
 const POZO={igual:['Ha vuelto. Mojado, pero digno.','El pozo dice que no lo quiere.'],mejor:['El pozo se ha equivocado a tu favor.','Alguien de abajo tiene buen gusto.'],peor:['El pozo cobra comisión.','Se ha quedado lo bueno. Es lo que hay.'],nada:['Gracias, ha dicho una voz. Y ya.','Se ha oído masticar.'],lleno:'El pozo cierra por hoy. Tiene horario.'};
 const ESPANTA=['No se mueve. Da penilla.','Lleva corbata. Querrá venderte algo.','Los pájaros le traen comida.','Nadie sabe qué es. Mide como un armario.','Ha parpadeado. No. Sí. No.','¿Antes miraba para allá?'];
-return{ABEJA,TOPO,OCTAVIA,TEMP,HALLAZGO,POZO,ESPANTA,LECHE,PETICION,RATA,ORDEN,CLO,GENTE,CASINO,ACERTIJO,NO,MISION}
+return{PEZ,CASO,SONAMBULO,SOBRES,LLUVIA,ABEJA,TOPO,OCTAVIA,TEMP,HALLAZGO,POZO,ESPANTA,LECHE,PETICION,RATA,ORDEN,CLO,GENTE,CASINO,ACERTIJO,NO,MISION}
 })();

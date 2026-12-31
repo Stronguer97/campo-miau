@@ -37,7 +37,9 @@ const CULTIVO={
  gatera:{n:'Hierba gatera',uno:'hierba gatera',plu:'hierbas gateras',un:'una hierba gatera',min:45,vale:18,cabe:9,pide:0,tem:'primavera',d:'Para uso medicinal. Muy medicinal.',frase:['Veo colores. Más de los que hay.','Me he enamorado de una piedra.']},
  polo:{n:'Polos de atún',uno:'polo de atún',plu:'polos de atún',un:'un polo de atún',min:45,vale:18,cabe:9,pide:0,tem:'verano',d:'Crecen ya congelados. La ciencia mira hacia otro lado.',frase:['Se me ha congelado el bigote.','Refresca y repite. Repite mucho.']},
  calabaza:{n:'Calabazas con cara',uno:'calabaza con cara',plu:'calabazas con cara',un:'una calabaza con cara',min:45,vale:18,cabe:9,pide:0,tem:'otono',d:'La cara ya la traen. El gesto depende del día.',frase:['Esta se parece a mi tío.','No le sostengas la mirada.']},
- bufanda:{n:'Bufandas',uno:'bufanda',un:'una bufanda',min:45,vale:18,cabe:9,pide:0,tem:'invierno',d:'Crecen hacia arriba. Nadie ha visto dónde acaban.',frase:['Pica. Me la quedo.','Abriga hasta el pensamiento.']}
+ bufanda:{n:'Bufandas',uno:'bufanda',un:'una bufanda',min:45,vale:18,cabe:9,pide:0,tem:'invierno',d:'Crecen hacia arriba. Nadie ha visto dónde acaban.',frase:['Pica. Me la quedo.','Abriga hasta el pensamiento.']},
+ // Cultivo de luna: solo crece mientras es de noche
+ luna:{n:'Medias lunas',uno:'media luna',un:'una media luna',min:120,vale:60,cabe:9,pide:1e9,luna:1,d:'Recién salidas del cielo. Con mantequilla. Solo crecen de noche.',frase:['Cruje. Es de noche en mi boca.','La otra media está en el cielo. O en mi barriga.']}
 };
 // Lo que dan los animales. Con los cultivos forma BIEN: todo lo que se guarda, se vende y se encarga. tope: entre cuántos se pide
 const PRODUCTO={
@@ -67,7 +69,7 @@ const CRUCE={
  lata:{n:'Lata de sardinas',uno:'lata de sardinas',plu:'latas de sardinas',un:'una lata de sardinas',vale:260,de:['sardina','caja'],d:'La naturaleza es sabia y trae abrelatas.',pista:'Alguien metió algo del mar en otra cosa.'},
  peluda:{n:'Caja peluda',uno:'caja peluda',plu:'cajas peludas',un:'una caja peluda',vale:320,de:['ovillo','caja'],d:'Si la cierras, ronronea. Si la abres, también.',pista:'Un cartón con mucha lana.'}};
 const cruza=(a,b)=>Object.keys(CRUCE).find(k=>CRUCE[k].de.includes(a)&&CRUCE[k].de.includes(b)&&a!==b);
-const TOPE={tomate:[4,9],ovillo:[3,9],sardina:[2,7],cascabel:[2,6],caja:[1,3],gatera:[2,6],polo:[2,6],calabaza:[2,6],bufanda:[2,6]};for(const c in TOPE)CULTIVO[c].tope=TOPE[c];
+const TOPE={tomate:[4,9],ovillo:[3,9],sardina:[2,7],cascabel:[2,6],caja:[1,3],gatera:[2,6],polo:[2,6],calabaza:[2,6],bufanda:[2,6],luna:[2,5]};for(const c in TOPE)CULTIVO[c].tope=TOPE[c];
 const BIEN={...CULTIVO,...PRODUCTO,...PLATO,...CRUCE};
 Object.assign(DIB,{
  leche:{fruto:d(28,28,()=>{P([[10,8],[18,8],[21,13],[21,25],[7,25],[7,13]],'#dfe8ff');R(8,14,12,10,'#ffffff');R(10,3,8,5,'#4a5ab0');R(10,3,8,1,'#8a9ae8');R(18,14,2,10,'#b8c4ec');R(9,16,2,5,'#fff');E(13,18,2.5,2,'#9a94b8');E(11,16,1.2,1.2,'#9a94b8');E(15,16,1.2,1.2,'#9a94b8')})},
@@ -78,7 +80,9 @@ const cara_=(x,y)=>{P([[x-5,y-1],[x-1,y-1],[x-3,y-5]],O);P([[x+2,y-1],[x+6,y-1],
 const cala=(x,y,e)=>{E(x-6*e,y,6*e,7*e,'#d8641c');E(x+6*e,y,6*e,7*e,'#d8641c');E(x,y,7*e,8*e,'#f08a2c');E(x-3*e,y-4*e,2.4*e,2*e,'#ffc070')};
 const poloo=()=>{R(12,21,4,8,'#d8a864');R(12,21,1,8,'#ecc484');E(14,8,8,6,'#4f9ec4');R(6,8,16,14,'#4f9ec4');R(6,15,16,7,'#ff8fb4');R(6,14,16,2,'#dff4fa');R(8,6,2,13,'#a8e0f4');R(16,9,2,2,'#fff');R(17,9,1,1,O);P([[10,2],[13,3],[8,8]],'#0b0722')};
 const lazo=(x,y,n)=>{for(let i=0;i<n;i++){const k=['#e8305a','#ffffff','#2fb87a','#ffffff'][i>>1&3];R(x+Math.round(Math.sin(i/4)*3),y-i,7,1,k);px(x+Math.round(Math.sin(i/4)*3),y-i,i%2?k:'#8a0f38')}};
+const croa=(y=0)=>{for(let i=0;i<=20;i++){const a=.35+i/20*2.45,q=Math.sin(i/20*3.14),x=14+Math.cos(a)*9.5,z=6+y+Math.sin(a)*10;E(x,z,1.5+q*4,1.5+q*4,'#e8a040')}for(let i=0;i<=20;i++){const a=.35+i/20*2.45,q=Math.sin(i/20*3.14);E(14+Math.cos(a)*9.5-.6,5.2+y+Math.sin(a)*10,.6+q*2.6,.5+q*2.2,'#ffd070')}for(let i=3;i<18;i+=3){const a=.35+i/20*2.45;R(14+Math.cos(a)*9.5,3+y+Math.sin(a)*10,1,6,'#b86a1c')}};
 Object.assign(DIB,{
+ luna:{joven:d(22,22,()=>{hoja(11,20,1);hoja(11,20,-1);R(10,10,2,10,TA);E(11,8,4,4,'#5a68b8');E(9,7,2,2,'#a8b8ff')}),maduro:d(28,34,()=>{R(13,18,2,15,TA);hoja(14,32,1);hoja(13,31,-1);croa(1);px(5,3,'#fff6c0');px(23,1,'#fff6c0');px(14,2,'#fff6c0')}),fruto:d(28,24,()=>croa(1))},
  gatera:{joven:d(22,22,()=>{R(10,10,2,11,TA);hoja(11,19,1);hoja(11,17,-1);hoja(11,14,1);E(11,8,2,3,'#a88ae0')}),
   maduro:d(28,34,()=>{for(const[x,y]of[[8,10],[14,5],[20,11]]){R(x,y+6,2,26-y,TA);for(let i=0;i<4;i++){E(x+1,y+i*3,3-(i===0?1:0),2,i%2?'#b48cf0':'#8a5cd8');px(x,y+i*3-1,'#e4d0ff')}}hoja(14,32,1);hoja(14,32,-1);hoja(15,27,1);hoja(13,27,-1)}),
   fruto:d(28,28,()=>{for(const[x,k]of[[7,0],[14,-3],[21,0]]){R(x,12+k,2,12,TA);for(let i=0;i<3;i++)E(x+1,6+k+i*3,3,2,i%2?'#b48cf0':'#8a5cd8')}P([[8,17],[2,14],[9,22]],VE);P([[20,17],[27,14],[19,22]],VE);R(9,20,11,3,'#e8305a');R(13,19,3,5,'#ff8fa8')})},
@@ -88,6 +92,10 @@ Object.assign(DIB,{
  bufanda:{joven:d(20,22,()=>{hoja(10,20,1);hoja(10,20,-1);lazo(7,19,11)}),
   maduro:d(26,36,()=>{hoja(13,34,1);hoja(12,34,-1);lazo(9,32,28);for(let i=0;i<4;i++)R(8+i*2,2,1,3,'#ffe98a')}),
   fruto:d(28,28,()=>{E(14,10,11,6,'#e8305a');E(14,9,6,2.5,'#5a1030');for(const x of[5,12,19])R(x,12,3,3,'#fff');R(16,13,7,12,'#2fb87a');R(16,16,7,2,'#fff');R(16,21,7,2,'#fff');for(let i=0;i<4;i++)R(16+i*2,25,1,2,'#ffe98a')})}});
+// El sobre sin etiqueta: se siembra como un cultivo más, pero cada planta es una cosa. No se guarda ni se vende
+CULTIVO.sobre={n:'Sobre sin etiqueta',uno:'sobre',un:'un sobre',min:30,vale:0,cabe:9,pide:1e9,oculto:1,d:'',frase:['Cada una de su padre y de su madre.','Yo no he plantado esto. Creo.','Un huerto con personalidad. Con nueve.']};
+const signo=(x,y,k)=>{R(x,y,6,2,k);R(x+5,y+1,2,4,k);R(x+2,y+4,4,2,k);R(x+2,y+6,2,2,k);R(x+2,y+9,2,2,k)};
+DIB.sobre={joven:d(20,26,()=>{hoja(10,24,1);hoja(10,24,-1);R(9,14,2,10,TA);E(9.5,8,7,7,'#fff6e0');signo(6,3,'#8a5cd8')})};DIB.sobre.maduro=DIB.sobre.fruto=DIB.sobre.joven;
 const ojito=(x,y)=>{R(x,y,3,4,'#ffd23f');R(x+1,y,1,4,O)};
 const latita=()=>{R(3,12,22,12,'#aeb8d8');E(14,12,11,4,'#dfe6fa');E(14,12,8,2.5,'#8a94b8');E(14,24,11,3,'#8a94b8');R(3,15,22,7,'#2f8fe0');P([[8,18],[17,15],[21,18],[17,21]],'#dff4fa');P([[21,18],[24,15],[24,21]],'#dff4fa');px(11,18,O);R(13,7,2,5,'#ffd23f');E(14,5,3,2.5,'#ffd23f');px(14,5,O)};
 const punto=()=>{for(let y=2;y<26;y++)for(let x=6;x<20;x++)if(((x-13)/6)**2+((y-14)/11)**2<=1)px(x,y,(y>>1)%3===0?'#fff':(y>>1)%3===1?'#ff7aa8':(x+y)%3?'#4fb0d8':'#a8e0f4')};
@@ -99,8 +107,22 @@ Object.assign(DIB,{
  lata:{maduro:d(28,34,()=>{hoja(14,33,1);hoja(14,33,-1);latita()}),fruto:d(28,28,latita)},
  peluda:{maduro:d(30,32,()=>{hoja(14,30,1);hoja(14,30,-1);peluda()}),fruto:d(30,28,peluda)}});
 const tarda=c=>CULTIVO[c].min*MIN;
+/* ---- el tiempo que hace ---- */
+// Amanecer y ocaso de la península, en horas, según el día del año y el horario de verano
+const sol=d=>{const n=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/864e5,des=Math.max(new Date(d.getFullYear(),0,1).getTimezoneOffset(),new Date(d.getFullYear(),6,1).getTimezoneOffset()),ver=d.getTimezoneOffset()<des?1:0,c=Math.cos((n+10)/365.25*6.2832),medio=13.25+ver,m=6.1-1.45*c;return[medio-m,medio+m]};
+// Chubascos: el día se parte en trozos de tres horas y en uno de cada cinco llueve 50 minutos. Sale igual siempre, así que lo sembrado crece bien con el juego cerrado
+const TRAMO=108e5,DURA=50*MIN,az=n=>{const x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)},llu=new URLSearchParams(location.search).get('llueve');
+const chubasco=i=>{if(az(i)>=.2)return null;const a=i*TRAMO+az(i+.5)*(TRAMO-DURA);return[a,a+DURA]};
+const lluvia=(t=Date.now())=>{if(llu!==null)return llu==='1';const c=chubasco(Math.floor(t/TRAMO));return!!c&&t>=c[0]&&t<c[1]};
+const solapa=(a,b,c)=>Math.max(0,Math.min(b,c[1])-Math.max(a,c[0]));
+const noche=t=>{const d=new Date(t),m=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12),s=new Date(+m+864e5);return[+m+(sol(m)[1]-12)*36e5,+s+(sol(s)[0]-12)*36e5]};
+// Lo que crece algo entre dos momentos: con lluvia, la mitad más; lo de luna, solo de noche
+const avance=(a,b,luna)=>{a=Math.max(a,b-4*864e5);let n=0;if(luna){for(let t=a-864e5;t<b+864e5;t+=864e5)n+=solapa(a,b,noche(t));return n}n=b-a;if(llu===null)for(let i=Math.floor(a/TRAMO);i<=Math.floor(b/TRAMO);i++){const c=chubasco(i);if(c)n+=solapa(a,b,c)/2}return n};
+const hechas=new WeakMap();
 // 0 a 1: cuánto ha crecido
-const crece=(h,ya=Date.now())=>h.c?Math.max(0,Math.min(1,(ya-h.t)/tarda(h.c))):0;
+const crece=(h,ya)=>{if(!h.c)return 0;if(ya===undefined&&hechas.get(h)===h.t)return 1;const k=Math.max(0,Math.min(1,avance(h.t,ya??Date.now(),CULTIVO[h.c].luna)/tarda(h.c)));if(k>=1&&ya===undefined)hechas.set(h,h.t);return k};
+// Cuánto falta para recogerlo, contando la lluvia y las noches que vienen
+const queda=h=>{const ya=Date.now(),l=CULTIVO[h.c].luna;let a=ya,b=ya+(l?3*864e5:tarda(h.c));for(let i=0;i<20;i++){const m=(a+b)/2;avance(h.t,m,l)>=tarda(h.c)?b=m:a=m}return Math.max(0,b-ya)};
 const falta=ms=>{const m=Math.ceil(ms/MIN);if(ms<MIN)return Math.max(1,Math.ceil(ms/1e3))+' s';if(m<60)return m+' min';const h=m/60|0;return h+' h'+(m%60?` ${m%60} min`:'')};
 // Miel, mina y platos
 const plato=(k='#ffffff')=>{E(14,22,13,4.5,'#b8c4ec');E(14,21,13,4.5,k);E(14,20.5,10,3,'#dfe6fa')},cuenco=(k,l,b='#c8643c')=>{P([[3,14],[25,14],[21,25],[7,25]],b);R(8,25,12,2,b);E(14,14,11,3.6,k);E(12,13,6,1.6,l)};
@@ -119,5 +141,5 @@ Object.assign(DIB,{
  granizado:{fruto:d(28,30,()=>{P([[7,10],[21,10],[19,28],[9,28]],'#a8e0f4');E(14,10,7,5,'#dff4fa');E(12,8,3,2,'#fff');P([[8,17],[20,17],[19,28],[9,28]],'#4f9ec4');R(17,0,2,13,'#e8305a');for(const y of[2,6,10])R(17,y,2,2,'#fff');P([[10,21],[16,19],[18,21],[16,24]],'#dff4fa')})},
  crema:{fruto:d(28,28,()=>{cuenco('#f08a2c','#ffb860','#5a48b4');px(10,13,O);px(18,13,O);R(12,15,5,1,O);R(21,8,2,6,'#d8d0f0')})},
  caldo:{fruto:d(28,28,()=>{cuenco('#e8c878','#fff0b0','#2fb87a');for(let i=0;i<8;i++)R(18+(i>4?1:0),12+i*2,5,2,i%2?'#fff':'#e8305a');for(const x of[8,12]){px(x,8,'#dff4fa');px(x+1,6,'#dff4fa');px(x,4,'#dff4fa')}})}});
-return{temporada,PLATO,TEMPORADA,CULTIVO,CRUCE,cruza,PRODUCTO,BIEN,BIENES:Object.keys(BIEN),DIB,ORDEN:Object.keys(CULTIVO),tarda,crece,falta,maduro:(h,ya)=>!!h.c&&crece(h,ya)>=1}
+return{temporada,sol,lluvia,queda,az,PLATO,TEMPORADA,CULTIVO,CRUCE,cruza,PRODUCTO,BIEN,BIENES:Object.keys(BIEN),DIB,ORDEN:Object.keys(CULTIVO).filter(c=>c!=='sobre'),tarda,crece,falta,maduro:(h,ya)=>!!h.c&&crece(h,ya)>=1}
 })();
