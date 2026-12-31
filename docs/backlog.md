@@ -1,26 +1,100 @@
-# Campo Miau: etapas e ideas
+# Campo Miau: plan, etapas e ideas
 
-**Estado: sin empezar.** Gabriel está puliendo el casino y elegirá después qué juego va primero.
+**Estado (31-12-2026): definido y sin programar.** Gabriel ha aprobado la idea, la primera versión y las pantallas. Falta su visto bueno a las etapas. **No se programa hasta que diga "arrancamos".**
 
 ## La idea
 
-- **Bucle:** plantas, esperas, cosechas, sirves pedidos y amplías.
-- **Cuidado:** se parece a Villabigotes en las esperas y los pedidos. Antes de programar hay que encontrar algo propio que lo distinga.
+Eres un gato que compró una granja por una foto, y la foto era de otra granja. Siembras, esperas, cosechas, cuidas el corral, sirves encargos y ganas bigotes para ampliar.
+
+**Lo propio, que no tiene ninguna otra granja ni Villabigotes:**
+
+- Se siembran caprichos de gato, no trigo.
+- Dos cultivos juntos pueden cruzarse y dar un disparate.
+- Al irte, eliges en qué parcela se echa la siesta tu gato, y allí sale algo especial.
+
+## Decidido con Gabriel
+
+| Tema | Decisión |
+|---|---|
+| Vista | **En diagonal** y desde arriba. No cabe entera: el mapa se mueve arrastrando el dedo. Tocas y el gato acude, sin hacerte esperar |
+| Cosecha | De una pasada con el dedo; cada cultivo reacciona a su manera. De cerca, solo los cruces |
+| Dedo | Si empieza sobre algo maduro, cosecha; en cualquier otro sitio, mueve el mapa |
+| Encargos | Tablón para el día a día y una visita al día en la verja |
+| Luz | La de la hora real: sol, atardecer y farolillos de noche |
+| Esperas | De un minuto a unas horas, según el cultivo |
+| Sin castigos | Nada se marchita, no hay energía y el almacén se amplía solo con bigotes |
+| Edificios | En sitios fijos que se abren y se mejoran |
+| Protagonista | Un gato a medida o uno de los cinco, como en el casino |
+| Vecinos | Nuevos, del campo, y a veces los del casino |
+| Lugar | A las afueras de la ciudad del casino, con sus luces al fondo por la noche |
+| Final | Al completar el álbum y la granja. Se puede seguir jugando |
+| Avisos en el móvil | Uno al día como mucho, y solo si se activan |
+| Versiones | Cada versión ya probada se publica sin consultar a Gabriel |
+
+### Pantallas aprobadas
+
+Son bocetos: marcan la distribución y el estilo, no cada detalle. En diagonal unas cosas tapan a otras, así que al montarla hay que dejar los huertos despejados. El estanque sale dibujado, pero su pez es de más adelante.
+
+| Granja de día | Al atardecer | De noche |
+|---|---|---|
+| ![](pantallas/granja-dia.webp) | ![](pantallas/granja-atardecer.webp) | ![](pantallas/granja-noche.webp) |
+
+| Tablón | Verja | Cosecha |
+|---|---|---|
+| ![](pantallas/encargos-tablon.webp) | ![](pantallas/encargos-verja.webp) | ![](pantallas/cosecha.webp) |
+
+## Primera versión
+
+- **Huerto:** 6 parcelas (se empieza con 3) y 5 cultivos: ovillos, sardinas de secano, cascabeles, cajas de cartón y tomates.
+- **Cruces:** 4, sin dar la receta, y un álbum donde se apuntan.
+- **Animales:** ratas queseras, contratadas y con una petición absurda cada mañana; gallinas, con una encargada que manda más que tú.
+- **Encargos y dinero:** tablón, visita diaria en la verja y misiones cortas que guían. Compran vecinos nuevos, Nobara (leche para la barra, sin preguntar de qué animal) y Paco, que nunca está.
+- **La siesta** en la parcela que elijas.
+- **Cosas que tocar:** el espantapájaros con forma de humano y el pozo que devuelve lo que le tiras, a veces cambiado.
+- **Tu gato** y la luz de la hora real.
+
+Está en el límite de tamaño. Si algo se alarga, lo primero que se quita es la visita diaria.
+
+### Cómo se juega
+
+- **Primer minuto:** llegas con la foto en la pata, recoges unos ovillos ya listos, siembras los tuyos y cobras el primer encargo.
+- **Primeros 10 minutos:** abres la cuarta parcela, contratas a las ratas, vendes un queso y sale un cruce sin buscarlo. Al irte, eliges la siesta.
+- **Al cabo de una semana:** 6 parcelas, los dos animales y casi todo el álbum, con dos o tres ratos al día. Es un cálculo por comprobar jugando.
 
 ## Etapas (propuesta, sin aprobar)
 
-1. **Preguntas, algo propio y pantallas.** Hacer todas las preguntas juntas, proponer qué lo distingue de Villabigotes y enseñar imágenes de 2 o 3 pantallas antes de programar.
-2. **Primera versión:** 6 parcelas, 5 cultivos, 2 animales, los pedidos de los vecinos y la APK con su botón Actualizar.
-3. **Crecer:** más parcelas, animales, recetas y temporadas.
+No se empieza una etapa sin cerrar la anterior. Las cuatro primeras forman la primera versión, y al acabar cada una hay algo que probar en el móvil.
 
-No se empieza una etapa sin cerrar la anterior.
+1. **Sembrar y cosechar.** La granja en diagonal con sus tres luces y el mapa que se mueve, 3 parcelas, los 5 cultivos y sus esperas, la cosecha de una pasada y la partida guardada. Lleva ya la pantalla de entrada con Novedades y Actualizar. *Se comprueba si recoger da gusto.*
+2. **Encargos y bigotes.** Tablón, venta, almacén, misiones, las parcelas de la 4 a la 6 y la visita en la verja. *Se comprueba si apetece seguir.*
+3. **Ratas y gallinas.** Quesería y gallinero, queso, leche y huevos, las peticiones de las ratas y la encargada. *Se comprueba si hacen gracia.*
+4. **Lo que nos hace distintos.** Cruces y álbum, la siesta, el espantapájaros, el pozo, elegir tu gato, el comienzo con la foto y el aviso diario. *Cierra la primera versión.*
+5. **Crecer,** de una cosa en una cosa, con lo que elija Gabriel de "Más adelante".
 
-## Por decidir con Gabriel
+**Antes de publicar la etapa 1:** Gabriel tiene que poner la clave de firma en el secreto `FIRMA`. Ver `CLAUDE.md`.
 
-- ¿Qué tiene esta granja que no tenga ninguna otra?
-- ¿Qué animales puede tener un granjero gato?
-- ¿Es de noche, como el casino, o aquí se ve el sol?
+## Más adelante
 
-## Ideas
+- Temporadas, una por semana real. Cambian la granja entera y lo que se siembra (de Gabriel).
+- Más animales y construcciones, y adornos colocados a tu gusto (de Gabriel).
+- Recetas con lo que se produce.
+- Cultivos de luna, que solo crecen de noche.
+- Lluvia: todo crece más rápido y el gato trabaja con paraguas y de mal humor.
+- El pez del estanque, que da consejos de huerta casi todos malos.
+- Huellas en el huerto: alguien viene de noche y se atan cabos día a día.
+- Sobre sin etiqueta: una semilla misteriosa al día. Si faltas, se guardan hasta tres.
+- Feria semanal con un jurado nada imparcial.
+- Un secreto bajo la tierra. Gabriel prefiere descubrirlo jugando.
 
-Las nuevas se apuntan aquí.
+## Descartadas
+
+- **Mundo abierto y cansancio del personaje:** es otro juego, mucho más grande.
+- **Mascotas a las que cuidar:** es de Siete Vidas. Aquí los animales trabajan y no pasan hambre.
+- **Construir calles o edificios de ciudad:** es de Villabigotes.
+- **Cosechas que se pudren, energía y monedas especiales:** es lo que más cansa de estos juegos.
+- **Granja recta o en terrazas:** Gabriel prefirió la diagonal.
+- **Entrar parcela por parcela para cosechar:** cansaría al tercer día.
+
+## Ideas nuevas
+
+Se apuntan aquí hasta que se coloquen en un grupo.
