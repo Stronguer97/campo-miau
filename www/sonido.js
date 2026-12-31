@@ -1,7 +1,7 @@
 /* Todo el sonido, hecho al vuelo y sin archivos: golpes, animales, una guitarra que improvisa y el campo de fondo. */
 window.Sonido=(()=>{
-let ac,bus,mus,sala,ruido,reloj,sig=0,paso=0,ani=0;
-const api={si:true,musica:true,vibra(){},noche:0};
+let ac,bus,mus,sala,ruido,reloj,sig=0,paso=0,ani=0,agua=0;
+const api={si:true,musica:true,vibra(){},noche:0,llueve:false};
 const montar=()=>{if(ac)return;const A=window.AudioContext||window.webkitAudioContext;ac=new A();
  const lim=ac.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.12;lim.connect(ac.destination);
  bus=ac.createGain();bus.gain.value=2.4;bus.connect(lim);mus=ac.createGain();mus.gain.value=.5;mus.connect(lim);
@@ -32,6 +32,7 @@ const S={
  sardina(t,n){for(let i=0;i<3;i++)nota(600+Math.random()*700,t+i*.03,.05,.09,{f:1500,eco:0});soplo(t,.1,.18,2400,900);campana(sube(n),t+.03,.07,.3)},
  cascabel(t,n){for(let i=0;i<4;i++)campana(2400+Math.random()*1400,t+i*.045,.035,.16);campana(sube(n),t,.06,.4)},
  caja(t,n){nota(140,t,.07,.45,{f:80,eco:0});soplo(t,.06,.28,900,300,{eco:0});campana(sube(n),t+.05,.07,.3)},
+ luna(t,n){soplo(t,.07,.22,3800,1800,{eco:0});campana(sube(n)*1.5,t+.02,.07,.8);nota(sube(n),t,.12,.1,{w:'triangle'})},
  gatera(t,n){for(let i=0;i<4;i++)soplo(t+i*.03,.05,.1,3200+i*400,2000,{eco:0});nota(sube(n),t,.16,.13,{f:sube(n)*1.12});campana(sube(n)*1.5,t+.08,.04,.4)},
  polo(t,n){soplo(t,.03,.3,5200,3800,{eco:0});campana(sube(n)*2,t,.06,.3);campana(sube(n)*3,t+.05,.03,.3)},
  calabaza(t,n){nota(170,t,.11,.5,{f:100,eco:0});nota(230,t+.03,.08,.2,{f:150});campana(sube(n),t+.06,.06,.3)},
@@ -82,10 +83,11 @@ const compas=()=>{if(!ac||ac.state!=='running')return;const ya=ac.currentTime;if
   // Una vuelta de cada cuatro calla la guitarra y se oye el campo
   if(api.musica&&vuelta<3){if(k%2===0||Math.random()<.75)pulsa(c[DEDOS[k]],sig+Math.random()*.012,k?.16:.26);if(vuelta&&k%2===0&&Math.random()<(api.noche>.5?.22:.38)){voz=Math.max(0,Math.min(7,voz+(Math.random()*5|0)-2));pulsa(CANTA[voz],sig+.01,.24)}}
   sig+=T;paso++}
+ if(api.si&&api.llueve&&ya>agua){soplo(ya+.02,1.1,.035,5200,4200,{a:.3,q:.4,eco:0});for(let i=0;i<3;i++)soplo(ya+Math.random()*.8,.02,.03,2600+Math.random()*2000,1500,{eco:0});agua=ya+.7}
  // El campo: pájaros de día, grillos de noche
  if(api.si&&ya>ani){if(api.noche>.5){const f=4200+Math.random()*400;for(let j=0;j<2+Math.random()*2;j++)for(let i=0;i<4;i++)nota(f,ya+.05+j*.28+i*.03,.018,.014,{eco:0});ani=ya+.9+Math.random()*2.2}
   else{const f=2200+Math.random()*1500,n=2+Math.random()*4|0;for(let i=0;i<n;i++)nota(f*(1+Math.random()*.25),ya+.05+i*.11,.06,.016,{f:f*(1.15+Math.random()*.3)});ani=ya+3+Math.random()*7}}};
-const TACTO={cruce:()=>[10,40,10,40,40],miel:()=>9,patata:()=>14,trufa:()=>[10,40,20],zumba:()=>[4,10,4,10,4,10,4],pico:()=>[12,180,12,180,12],frie:()=>[6,20,6,20,6,20,6],plato:()=>[10,80,14],gigante:()=>[50,40,20],pozo:()=>[8,500,20],foto:()=>[10,60,15],leche:()=>9,queso:()=>16,huevo:()=>7,cloc:()=>[6,60,14],chilla:()=>[5,30,5],sello:()=>25,cobra:()=>[8,30,8],logro:()=>[15,60,15,60,40],obra:()=>[20,120,20,120,20],papel:()=>6,rompe:()=>[6,30,6,30,6],motor:()=>[30,40,30,40,30],toque:()=>8,sembrar:()=>14,tomate:()=>9,ovillo:()=>[5,20,5],sardina:()=>[8,25,6],cascabel:()=>[4,22,4,22,4],caja:()=>18,gatera:()=>8,polo:()=>7,calabaza:()=>20,bufanda:()=>[4,14,4,14,4],semilla:()=>[12,60,12,60,30],puerta:()=>[12,130,12,130,12],claxon:()=>[40,60,40],miau:()=>20,hojas:()=>10,agua:()=>10,toc:()=>10,pato:()=>[10,60,10]};
+const TACTO={cruce:()=>[10,40,10,40,40],miel:()=>9,patata:()=>14,trufa:()=>[10,40,20],zumba:()=>[4,10,4,10,4,10,4],pico:()=>[12,180,12,180,12],frie:()=>[6,20,6,20,6,20,6],plato:()=>[10,80,14],gigante:()=>[50,40,20],pozo:()=>[8,500,20],foto:()=>[10,60,15],leche:()=>9,queso:()=>16,huevo:()=>7,cloc:()=>[6,60,14],chilla:()=>[5,30,5],sello:()=>25,cobra:()=>[8,30,8],logro:()=>[15,60,15,60,40],obra:()=>[20,120,20,120,20],papel:()=>6,rompe:()=>[6,30,6,30,6],motor:()=>[30,40,30,40,30],toque:()=>8,sembrar:()=>14,tomate:()=>9,ovillo:()=>[5,20,5],sardina:()=>[8,25,6],cascabel:()=>[4,22,4,22,4],caja:()=>18,luna:()=>[5,15,5],gatera:()=>8,polo:()=>7,calabaza:()=>20,bufanda:()=>[4,14,4,14,4],semilla:()=>[12,60,12,60,30],puerta:()=>[12,130,12,130,12],claxon:()=>[40,60,40],miau:()=>20,hojas:()=>10,agua:()=>10,toc:()=>10,pato:()=>[10,60,10]};
 for(const k in S)api[k]=(x,espera=0)=>{if(TACTO[k])api.vibra(TACTO[k](x));if(!api.si)return;try{montar();const va=()=>S[k](ac.currentTime+.005+espera,x);if(ac.state==='running')va();else ac.resume().then(()=>{if(k!=='paso')va()})}catch{}};
 api.campo=()=>{try{montar();ac.resume();reloj??=setInterval(compas,250)}catch{}};
 api.pausa=v=>{if(ac)v?ac.suspend():ac.resume()};

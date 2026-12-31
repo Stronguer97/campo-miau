@@ -115,13 +115,15 @@ No se empieza una etapa sin cerrar la anterior. Las cuatro primeras forman la pr
   - **Topos mineros:** se van de expedición 20 minutos, 2 horas u 8 horas y traen patatas y, a veces, una trufa.
   - **La cocina de Octavia,** una araña con ocho manos: 11 recetas, cuatro de ellas de temporada. Los platos valen bastante más que sus ingredientes y también los piden en el tablón.
 
+- **El cielo (hecha).** Las medias lunas solo crecen de noche; su semilla llega con 40 encargos. Hay chubascos de 50 minutos, uno o dos al día, en los que todo crece la mitad más deprisa. En invierno es una nevada.
+- **Lo de cada día (hecha).**
+  - **El pez** da consejos y dos pistas sobre lo que mañana pagará mejor la furgoneta. Solo una es verdad.
+  - **Las huellas** aparecen cada mañana. Con siete se resuelve el caso.
+  - **El buzón** trae un sobre al día, y se guardan hasta tres. Al sembrarlo sale una cosa distinta en cada planta.
+  - **La furgoneta** paga cada día la mitad más por un producto.
+
 ## Más adelante
 
-- Cultivos de luna, que solo crecen de noche.
-- Lluvia: todo crece más rápido y el gato trabaja con paraguas y de mal humor.
-- El pez del estanque, que da consejos de huerta casi todos malos.
-- Huellas en el huerto: alguien viene de noche y se atan cabos día a día.
-- Sobre sin etiqueta: una semilla misteriosa al día. Si faltas, se guardan hasta tres.
 - Feria semanal con un jurado nada imparcial.
 - Un secreto bajo la tierra. Gabriel prefiere descubrirlo jugando.
 

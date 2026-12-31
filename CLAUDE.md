@@ -30,10 +30,10 @@ Este juego sigue la guía del universo en su commit `2305b29` (31-12-2026).
 
 ## Cómo está hecho
 
-- `www/` es el juego entero, sin compilar: `granja.js` (mapa, gestos, gato), `cultivos.js` (esperas y dibujos de cada cultivo), `juego.js` (partida y ventanas), `vecinos.js` (personajes, frases y misiones: solo datos), `negocio.js` (tablón, venta, visitas y misiones), `corral.js` (ratas y gallinas), `obrador.js` (colmenas, topos y cocina), `rarezas.js` (cruces, siesta, pozo, álbum y foto final), `gato.js` (elegir gato, comienzo y aviso diario), `adornos.js` (catálogo, tienda y colocación), `sonido.js` y `novedades.js` (historial y actualización).
+- `www/` es el juego entero, sin compilar: `granja.js` (mapa, gestos, gato), `cultivos.js` (esperas, temporada, noche, lluvia y dibujos de cada cultivo), `juego.js` (partida y ventanas), `vecinos.js` (personajes, frases y misiones: solo datos), `negocio.js` (tablón, venta, visitas y misiones), `corral.js` (ratas y gallinas), `obrador.js` (colmenas, topos y cocina), `rarezas.js` (cruces, siesta, pozo, álbum y foto final), `gato.js` (elegir gato, comienzo y aviso diario), `adornos.js` (catálogo, tienda y colocación), `misterios.js` (pez, huellas, buzón y oferta del día), `sonido.js` y `novedades.js` (historial y actualización).
 - En `arte/granja.js`, un mueble con `solo:'solar'` o `solo:'hecho'` es la cara sin construir o construida del mismo sitio. Lo que lleva `obra` da su sombra en una pieza aparte, `sombra_`; y `suelo_q` y `suelo_g` son trozos de suelo con la sombra de lo construido.
 - `www/img/` no se edita a mano: sale de la escena 3D de `arte/` con `sh arte/generar.sh`. El icono, con `node arte/icono.js`.
 - Prueba antes de publicar: `node pruebas/juego.js [carpeta para capturas]`. Mira también las capturas.
-- `?luz=0`, `1` o `2` en la dirección fuerza día, atardecer o noche. `?tem=primavera`, `verano`, `otono` o `invierno` fuerza la temporada.
+- `?luz=0`, `1` o `2` en la dirección fuerza día, atardecer o noche. `?tem=primavera`, `verano`, `otono` o `invierno` fuerza la temporada. `?llueve=1` o `0`, la lluvia.
 - Hay doce juegos de imágenes: cuatro temporadas por tres luces. Todas las piezas miden igual en las doce; si no, `arte/empaquetar.py` avisa.
 - Al llegar algo a `main` se publica una versión, salvo que solo cambien documentos, `arte/` o `pruebas/`. **Las novedades que lee Gabriel son el mensaje del commit:** fusiona con squash y escríbelo para quien juega.
