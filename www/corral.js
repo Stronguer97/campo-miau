@@ -13,7 +13,7 @@ const ajusta=(k,f)=>{const ya=Date.now(),n=fuera(k,ya),r=ritmo(k),resto=n>=NIVEL
 const curados=()=>S.q.cura.filter(t=>t+CURA<=Date.now()).length;
 const pinta=()=>{Granja.nido('leche',fuera('q'));Granja.nido('huevo',fuera('g'));Granja.nido('queso',Math.min(4,curados()))};
 const coge=c=>{const ya=Date.now();if(c==='queso'){const i=S.q.cura.findIndex(t=>t+CURA<=ya);if(i<0)return false;S.q.cura.splice(i,1);return true}
- const k=c==='leche'?'q':'g',n=fuera(k,ya);if(!n)return false;const r=ritmo(k);S[k].t=n>=NIVEL[k][S[k].niv].tope?ya-(n-1)*r:S[k].t+r;return true};
+ if(c!=='leche'&&c!=='huevo')return false;const k=c==='leche'?'q':'g',n=fuera(k,ya);if(!n)return false;const r=ritmo(k);S[k].t=n>=NIVEL[k][S[k].niv].tope?ya-(n-1)*r:S[k].t+r;return true};
 
 /* ---- contratar ---- */
 const TXT={q:['Las ratas queseras','Tres ratas con experiencia, contrato y delantal. La leche la ponen ellas. No preguntes cómo.','Contratarlas'],g:['El gallinero','Viene con dos gallinas y con Doña Clo, que ya ha dicho que el gallinero es suyo.','Abrirlo']};

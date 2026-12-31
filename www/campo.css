@@ -72,3 +72,6 @@ dialog.tablon{background:repeating-linear-gradient(#c08a4c 0 38px,#8a5830 38px 4
 #coloca{display:none;position:absolute;left:0;right:0;bottom:calc(14px + var(--sb));width:min(calc(100% - 24px),430px);margin:auto;padding:14px;background:#1c1244;box-shadow:inset 0 0 0 4px #ffd23f,0 0 0 4px #080a1c}#coloca h2{font:400 24px/1 var(--pix);color:#ffe98a;margin:2px 4px 14px}
 .coloca #coloca{display:block}.coloca #semillas,.coloca #pista,.coloca #lado,.coloca #hMis{display:none}
 @media (max-height:660px){#lado{gap:10px;top:calc(126px + var(--st))}#lado .px{min-height:42px;height:42px}}
+/* cocina */
+.cura.ya b{flex:1;font-weight:400;color:#ffe98a}.cura.ya .px{width:auto;margin:0;min-height:44px;font-size:24px}.cura.ya{box-shadow:inset 0 0 0 3px #5cf08a}
+.receta li{grid-template-columns:56px 1fr}.receta .px{grid-column:1/-1;margin:0;min-height:44px;font-size:24px}.receta .ing{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font:400 21px/1 var(--pix)}.receta .ing span{display:flex;align-items:center;gap:4px;color:#ff9ac0}.receta .ing .si{color:#5cf08a}.receta .ing canvas{width:26px;height:26px}
