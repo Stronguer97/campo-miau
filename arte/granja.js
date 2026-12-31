@@ -26,6 +26,9 @@ const TX={
  piedra:pinta(44,44,()=>{R(0,0,44,44,'#4a3c70');for(let f=0;f<4;f++)for(let i=-1;i<4;i++){const x=i*14+(f%2)*7,w=12+((i+f)%2);for(let b=0;b<9;b++)for(let a=0;a<w;a++)if(!((a===0||a===w-1)&&(b===0||b===8)))px((x+a+44)%44,f*11+b+1,tono(['#6a5c98','#8a7cb8','#aea2d4'],1-b/10+(H2(i,f,3)-.5)*.6,a,b))}}),
  surco:pinta(44,44,()=>{for(let y=0;y<44;y++)for(let x=0;x<44;x++)px(x,y,tono(['#4a2430','#643440','#80483c','#9a6048'],(Math.sin(y/44*Math.PI*12)+1)/2*.8+ruido(x/4,y/3,9)*.3-.05,x,y))}),
  agua:pinta(44,44,()=>{for(let y=0;y<44;y++)for(let x=0;x<44;x++)px(x,y,tono(['#1c6ab0','#2c8ccc','#4fc0e4'],ruido(x/10,y/4,3),x,y))}),
+ queso:pinta(44,44,()=>{for(let y=0;y<44;y++)for(let x=0;x<44;x++)px(x,y,tono(['#e8a020','#ffc42c','#ffe070'],ruido(x/12,y/10,6)*.8+.1,x,y));for(const[a,b,q]of[[9,9,4],[28,6,2.5],[37,19,4],[18,24,5],[6,33,2.5],[31,35,4.5]]){E(a,b,q,q*.8,'#b86a14');E(a+.5,b+1,q-1,q*.8-1,'#d88a1c')}}),
+ roja:tabl(['#a82440','#c83450','#e04858'],'#6a1030',9),
+ paja:pinta(44,44,()=>{for(let y=0;y<44;y++)for(let x=0;x<44;x++)px(x,y,tono(['#c08a3c','#e0b050','#ffd878'],ruido(x/2,y/9,7),x,y))}),
  lona:pinta(44,44,()=>{for(let y=0;y<44;y++)for(let x=0;x<44;x++)px(x,y,tono((x/11|0)%2?['#2b5aa8','#3a78cc']:['#d8e4f8','#ffffff'],ruido(x/8,y/8,2),x,y))}),
 };
 for(const k in TX)TX[k]=tx(TX[k]);
@@ -79,7 +82,9 @@ const camara=(W,H,x0,y0)=>{const c=new THREE.OrthographicCamera(-x0/U,(W-x0)/U,y
 // Solo da sombra: se pinta sin color
 const nada=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
 const fuera={};
-const foto=(n,cam,[W,H],caja,sombra)=>{for(const e of todo){const mia=e.userData.capa===n;e.visible=mia||sombra;e.material=mia?e.userData.m:nada}R3.setSize(caja[2],caja[3]);cam.setViewOffset(W,H,...caja);R3.render(esc,cam);fuera[n]=R3.domElement.toDataURL('image/png')};
+// Cada solar tiene dos caras: por construir o construido. Solo da sombra la que se está fotografiando
+let estado='solar';const sale=e=>!e.userData.solo||e.userData.solo===estado;
+const foto=(n,cam,[W,H],caja,sombra,como=n)=>{for(const e of todo){const mia=e.userData.capa===n;e.visible=mia||sombra&&sale(e);e.material=mia?e.userData.m:nada}R3.setSize(caja[2],caja[3]);cam.setViewOffset(W,H,...caja);R3.render(esc,cam);fuera[como]=R3.domElement.toDataURL('image/png')};
 
 if(ENT){
  const W=560,H=1040,X0=280,Y0=590;
@@ -96,7 +101,7 @@ if(ENT){
  const W=760,H=1060,X0=380,Y0=560,M=[],s2=Math.SQRT1_2,pr=(x,y,z)=>[X0+(x-z)*s2*U,Y0+((x+z)*s2*sf-y*cf)*U],P2=(a,b)=>[(a+b)*s2,(b-a)*s2];
  // pieza suelta: pisada [x0,z0,x1,z1] en metros, para saber qué queda delante del gato
  // lo que se quita y se pone (opción s:0) no deja sombra en la foto del suelo; k:1 es plano y va debajo de todo
- const mueble=(n,b,f,o={})=>{M.push({n,b,...(o.k?{k:1}:{})});capa=n;const i=todo.length;f();capa='suelo';if(o.s===0)for(const e of todo.slice(i))e.castShadow=false};
+ const mueble=(n,b,f,o={})=>{M.push({n,b,...(o.k?{k:1}:{})});capa=n;const i=todo.length;f();capa='suelo';for(const e of todo.slice(i)){if(o.s===0)e.castShadow=false;if(o.solo)e.userData.solo=o.solo}if(o.solo)M[M.length-1].solo=o.solo};
  const cam=(X,Z)=>Math.max(seg(X,Z,-24,7.0,24,7.0,1.0),seg(X,Z,-5.1,-3.5,-5.1,7,.4),seg(X,Z,-9,-3.5,9,-3.5,.42),seg(X,Z,-3.4,-5,-3.4,-3.5,.36));
  piso(suelo(46,46,cam),46,46);{const[a,b]=P2(0,-16.4);fondo(a,-1,b,22,12)}
  // huertos: los de atrás ya son tuyos; los de delante se compran, y su tierra tapa el solar
@@ -115,8 +120,16 @@ if(ENT){
  mueble('verja',[-6.1,4.85,-4.1,5.15],()=>{for(const x of[-6,-4.2]){caja(.2,2.5,.2,'madera',x,0,5);caja(.3,.1,.3,'clara',x,2.5,5)}caja(2.3,.18,.18,'madera',-5.1,2.25,5);caja(1.25,.5,.1,'clara',-5.1,1.72,5.05);oreja(grupo(-5.1,2.4,5),-.45,0,'#e8305a','#ff9ab8');oreja(grupo(-5.1,2.4,5),.45,0,'#e8305a','#ff9ab8')});
  mueble('valla0',[-7.9,4.9,-6.2,5.1],()=>valla(-7.8,5,-6.25,5));mueble('valla1',[-4,4.9,-2.4,5.1],()=>valla(-3.95,5,-2.5,5));
  // lo que llegará: solares con su cartel
- mueble('solarq',[2.1,-6.9,5.0,-4.9],()=>{for(const[a,b]of[[2.2,-6.8],[4.9,-6.8],[2.2,-5],[4.9,-5]])caja(.12,1.1+rnd()*.5,.12,'clara',a,0,b);for(let i=0;i<4;i++)caja(1.5,.12,.24,'clara',3.2,i*.12,-6.1+(i%2)*.06);caja(.7,.7,.7,'lona',4.35,0,-6.2);fig(cartel('Pronto:\nqueso',46),3.6,0,-5.1)});
- mueble('solarg',[-8.4,-2.6,-6,.6],()=>{valla(-8.3,-2.5,-6.1,-2.5);valla(-8.3,-2.5,-8.3,.5);valla(-8.3,.5,-6.1,.5);valla(-6.1,-2.5,-6.1,.5);fig(cartel('Se busca\ngallina',50),-7.1,0,-.8)});
+ mueble('solarq',[2.1,-6.9,5.0,-4.9],()=>{for(const[a,b]of[[2.2,-6.8],[4.9,-6.8],[2.2,-5],[4.9,-5]])caja(.12,1.1+rnd()*.5,.12,'clara',a,0,b);for(let i=0;i<4;i++)caja(1.5,.12,.24,'clara',3.2,i*.12,-6.1+(i%2)*.06);caja(.7,.7,.7,'lona',4.35,0,-6.2);fig(cartel('Aquí,\nqueso',46),3.6,0,-5.1)},{solo:'solar'});
+ mueble('solarg',[-8.4,-2.6,-6,.6],()=>{valla(-8.3,-2.5,-6.1,-2.5);valla(-8.3,-2.5,-8.3,.5);valla(-8.3,.5,-6.1,.5);valla(-6.1,-2.5,-6.1,.5);fig(cartel('Se busca\ngallina',50),-7.1,0,-.8)},{solo:'solar'});
+ // la quesería: el tejado es un queso
+ mueble('queseria',[2.2,-6.9,4.9,-5],()=>{const g=grupo(3.55,0,-5.95),w=2.5,h=1.45,d=1.7,L=NOCHE||TARDE?'#ffb84a':0;caja(w+.16,.18,d+.16,'piedra',0,0,0,{en:g});caja(w,h,d,'cal',0,.14,0,{en:g,frente:frente(w,h,(c,W,H)=>{relleno('cal',W,H);R(0,H-6,W,6,'#4a5ab0');VEN(W-19,9,L);R(7,H-22,13,22,'#1a1040');R(8,H-21,11,21,'#4a5ab0');R(8,H-21,2,21,'#8a9ae8');E(13.5,H-14,3,3,'#1a1040');R(12,H-15,3,3,'#ffd23f')},(c,W)=>VEN(W-19,9,'#ffb84a'))});
+  const t=new THREE.Group();t.position.y=h+.14;g.add(t);tejado(t,w,d,.95,'queso',.26);caja(.5,.05,1.1,'lona',-.62,1.22,1.15,{en:g}).rotation.x=.25;for(const[x,y,z]of[[1.55,0,.35],[1.55,0,-.2],[1.55,.34,.08]]){const e=pon(new THREE.CylinderGeometry(.2,.2,.32,12),m_('#d8d0f0'),x-.1,y+.16,z,{en:g});e.rotation.z=0}
+  if(NOCHE||TARDE)punto('#ffc070',NOCHE?7:3,.3,1,d/2+.9,5,g)},{solo:'hecho'});
+ // el gallinero, con la valla por lados para que las gallinas queden dentro
+ mueble('gallinero',[-8.15,-2.4,-6.7,-1.3],()=>{const g=grupo(-7.45,0,-1.85);for(const[a,b]of[[-.5,-.35],[.5,-.35],[-.5,.35],[.5,.35]])caja(.1,.4,.1,'madera',a,0,b,{en:g});caja(1.25,.8,.9,'roja',0,.4,0,{en:g,frente:frente(1.25,.8,(c,W,H)=>{relleno('roja',W,H);R(W/2-5,4,10,13,'#1a1040');R(W/2-6,3,12,1,'#ffe8c8');R(W/2-6,3,1,14,'#ffe8c8');R(W/2+5,3,1,14,'#ffe8c8');if(NOCHE||TARDE)R(W/2-4,5,8,11,'#8a4a20')},(c,W)=>R(W/2-4,5,8,11,'#c87830'))});const t=new THREE.Group();t.position.y=1.2;g.add(t);tejado(t,1.25,.9,.5,'paja',.14);const p=caja(.34,.05,.85,'clara',0,.2,.8,{en:g});p.rotation.x=.5},{solo:'hecho'});
+ mueble('valla2',[-8.4,-2.6,-6.05,-2.4],()=>valla(-8.3,-2.5,-6.1,-2.5),{solo:'hecho'});mueble('valla3',[-8.4,-2.38,-8.2,.4],()=>valla(-8.3,-2.4,-8.3,.4),{solo:'hecho'});
+ mueble('valla4',[-6.2,-2.38,-6,.4],()=>valla(-6.1,-2.4,-6.1,.4),{solo:'hecho'});mueble('valla5',[-8.4,.42,-6.05,.6],()=>valla(-8.3,.5,-6.1,.5),{solo:'hecho'});
  {const x0=-4.35,x1=4.5,z0=-3,z1=3;[[x0,z0],[x1,z0],[x0,z1],[x1,z1]].forEach(([a,b],i)=>mueble('farol'+i,[a-.1,b-.1,a+.1,b+.1],()=>farol(a,b)));mueble('guir0',[x0,z0-.03,x1,z0+.03],()=>guirnalda(x0,z0,x1,z0));mueble('guir1',[x0-.03,z0,x0+.03,z1],()=>guirnalda(x0,z0,x0,z1))}
  estanque(8.2,2.3,1.5,1.25);
  // árboles sueltos por donde pasa el gato, y el resto pegados al fondo
@@ -126,6 +139,9 @@ if(ENT){
  const c=camara(W,H,X0,Y0);esc.updateMatrixWorld(true);
  foto('suelo',c,[W,H],[0,0,W,H],true);
  for(const m of M){const b=new THREE.Box3(),X=[],Y=[];todo.filter(e=>e.userData.capa===m.n).forEach(e=>b.expandByObject(e,true));for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const p=pr(x,y,z);X.push(p[0]);Y.push(p[1])}
-  const x0=Math.floor(Math.min(...X)-2),y0=Math.floor(Math.min(...Y)-2);m.c=[x0,y0,Math.ceil(Math.max(...X)+2)-x0,Math.ceil(Math.max(...Y)+2)-y0];foto(m.n,c,[W,H],m.c,true)}
+  estado=m.solo||'solar';const x0=Math.floor(Math.min(...X)-2),y0=Math.floor(Math.min(...Y)-2);m.c=[x0,y0,Math.ceil(Math.max(...X)+2)-x0,Math.ceil(Math.max(...Y)+2)-y0];foto(m.n,c,[W,H],m.c,true)}
+ // Trozos de suelo con la sombra de lo construido, para ponerlos encima al construir
+ estado='hecho';const paja=pon(new THREE.PlaneGeometry(2,2.8),m_('paja'),-7.2,.02,-1,{c:false});paja.rotation.x=-Math.PI/2;paja.material=paja.userData.m;todo[todo.length-1].userData.solo='hecho';
+ for(const[n,c0]of[['suelo_q',[540,330,220,280]],['suelo_g',[100,320,200,180]]]){M.push({n,k:1,solo:'hecho',b:[0,0,0,0],c:c0});foto('suelo',c,[W,H],c0,true,n)}
  window.capas=fuera;window.medidas={u:U,sf:+sf.toFixed(5),cf:+cf.toFixed(5),x0:X0,y0:Y0,w:W,h:H,huertos:hue,luces:LUCES.map(([x,y,z,k])=>[...pr(x,y,z).map(Math.round),k]),estanque:[...pr(8.2,0,2.3).map(Math.round)],humo:pr(-2.95,3.5,-6.55).map(Math.round),muebles:M};
 }

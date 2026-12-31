@@ -30,11 +30,12 @@ const CASINO={
 };
 // Lo que piden en la verja: hay que adivinar qué vale
 const ACERTIJO=[
- ['Quiero algo redondo que no sea un huevo.','ovillo tomate cascabel'],['Algo que haga ruido cuando yo no quiera.','cascabel'],['Busco un sitio donde no quepa.','caja'],
+ ['Quiero algo redondo que no sea un huevo.','ovillo tomate cascabel queso'],['Algo que haga ruido cuando yo no quiera.','cascabel'],['Busco un sitio donde no quepa.','caja'],
  ['Algo para la cena. Que huela.','sardina'],['Dame algo que ruede. Es para una cosa.','ovillo tomate cascabel'],['Me han dicho que coma sano. Qué disgusto.','tomate'],
  ['Un regalo para quien lo tiene todo menos casa.','caja'],['Algo del mar que no haya visto el mar.','sardina'],['Algo para que mi cuñado no me pille por la espalda.','cascabel'],
  ['Se me ha deshecho el jersey. No tengo jersey.','ovillo'],['Algo blandito. Estoy pasando una época.','ovillo'],['Algo con lo que salir en una boda sin ir vestido.','cascabel'],
- ['Quiero manchar una camisa que no es mía.','tomate'],['Algo donde meterme cuando llaman a la puerta.','caja'],['Algo con espinas, pero cariñoso.','sardina'],['Algo que se enrede. Tengo la tarde libre.','ovillo']
+ ['Quiero manchar una camisa que no es mía.','tomate'],['Algo donde meterme cuando llaman a la puerta.','caja'],['Algo con espinas, pero cariñoso.','sardina'],['Algo que se enrede. Tengo la tarde libre.','ovillo'],
+ ['Algo blanco que no sea mi conciencia.','leche huevo'],['Algo que huela fatal y cueste caro.','queso'],['Algo que se rompa si me río.','huevo'],['Un desayuno. Sin cocinar, que mancha.','leche queso tomate'],['Algo con agujeros. Para mirar por ellos.','queso']
 ].map(([t,v])=>({t,vale:v.split(' ')}));
 const NO=['Frío, frío.','De eso ya tengo. Y no me gusta.','Casi. Por la otra punta.','¿Me ves cara de querer eso?','No. Pero gracias por intentarlo mal.','Eso se lo das a Eusebio.'];
 
@@ -53,12 +54,37 @@ const MISION=[
  {id:'almacen',t:'Amplía el almacén',de:1,n:S=>S.alm,big:60},
  {id:'envio12',t:'Envía 12 encargos',de:12,n:cue('envia'),sem:'caja'},
  {id:'huerto5',t:'Compra el quinto huerto',de:5,n:S=>S.huertos.length,big:120},
+ {id:'ratas',t:'Contrata a las ratas queseras',de:1,n:S=>S.q.niv,big:100},
+ {id:'leche',t:'Recoge 12 leches',de:12,n:rec('leche'),big:100},
+ {id:'queso',t:'Haz 4 quesos',de:4,n:rec('queso'),big:150},
  {id:'cascabeles',t:'Recoge 27 cascabeles',de:27,n:rec('cascabel'),big:200},
  {id:'visita3',t:'Acierta con 3 visitas',de:3,n:cue('visita'),big:150},
+ {id:'gallinas',t:'Abre el gallinero',de:1,n:S=>S.g.niv,big:200},
  {id:'cajas',t:'Recoge 16 cajas',de:16,n:rec('caja'),big:300},
+ {id:'huevos',t:'Recoge 40 huevos',de:40,n:rec('huevo'),big:200},
+ {id:'conced',t:'Concede 3 peticiones a las ratas',de:3,n:cue('concede'),big:250},
+ {id:'obedece',t:'Obedece 3 veces a Doña Clo',de:3,n:cue('obedece'),big:250},
  {id:'envio30',t:'Envía 30 encargos',de:30,n:cue('envia'),big:400},
  {id:'huerto6',t:'Compra el sexto huerto',de:6,n:S=>S.huertos.length,big:300},
  {id:'rico',t:'Gana 10.000 bigotes en total',de:1e4,n:cue('ganado'),big:1000}
 ];
-return{GENTE,CASINO,ACERTIJO,NO,MISION}
+const LECHE=['Leche. No me digas de quién.','La clientela repite. Yo no pregunto.','Leche para la barra. Si maúlla, no la quiero.'];
+/* Las ratas piden algo cada mañana. da: lo que cuesta concederlo ({} es gratis, big son bigotes) */
+const PETICION=[
+ ['Queremos una caja. Es para la sala de juntas.',{caja:1}],['Exigimos cascabeles. Uno avisa cuando viene el jefe.',{cascabel:2}],['Un ovillo por cabeza. Para los nervios.',{ovillo:3}],
+ ['Tomates. Para comer. De momento.',{tomate:5}],['Que el lunes sea viernes. El papeleo lo pagas tú.',{big:20}],['Un minuto de silencio por el queso de ayer.',{}],['Que llames antes de entrar. Aunque no haya puerta para ti.',{}],
+ ['Un aumento. Del tamaño del queso.',{big:60}],['Una sardina para el retrato del fundador.',{sardina:1}],['Vacaciones en la ciudad. Volvemos para cenar.',{big:40}],['Hemos fundado un sindicato. Firma.',{}],
+ ['Que se retire la palabra «ratonera».',{}],['Un huevo. No digas nada a las gallinas.',{huevo:1}],['Dos leches. Sí, de las nuestras. Es por el orgullo.',{leche:2}],['Un himno. Ya está compuesto. Escúchalo entero.',{}],['Ovillos para el portero. Es una araña.',{ovillo:4}]
+].map(([t,da])=>({t,da}));
+const RATA={si:['Se ha aprobado por unanimidad. Han votado las tres.','Trabajaremos el doble. Hoy.','Así da gusto exigir.'],no:['Lo apuntamos. Tenemos memoria y libreta.','Mañana pediremos lo mismo, pero más caro.'],
+ toca:['Está en su descanso.','Dice que hables con su representante.','No es un ratón. Es personal cualificado.','Te mira. Mira el reloj. Te mira.','Fuma chocolate. No pasa nada.']};
+/* Doña Clo, la encargada del gallinero, manda una cosa al día. n: qué se cuenta desde que lo ordena */
+const ORDEN=[
+ {t:'Hoy se recogen tomates. No es una sugerencia.',q:'Recoge 12 tomates',de:12,n:rec('tomate')},{t:'Quiero ver ovillos. Muchos. Rodando no.',q:'Recoge 18 ovillos',de:18,n:rec('ovillo')},
+ {t:'Dos encargos servidos antes de que me siente.',q:'Envía 2 encargos',de:2,n:cue('envia')},{t:'La tierra vacía me pone nerviosa.',q:'Siembra 6 huertos',de:6,n:cue('siembra')},
+ {t:'Ese gato necesita mimos. Así rinde.',q:'Acaricia a tu gato 5 veces',de:5,n:cue('mima')},{t:'Vende algo. El almacén parece un trastero.',q:'Vende 20 cosas',de:20,n:cue('vende')},
+ {t:'Los huevos no se recogen solos. Lo he comprobado.',q:'Recoge 10 huevos',de:10,n:rec('huevo')}];
+const CLO={bien:['Correcto. No te acostumbres.','Has tardado, pero bien.','Te subo de categoría. A becario.'],
+ toca:['Está empollando un plan.','Te ha contado los bigotes. Le falta uno.','Ha puesto un huevo mirándote fijamente.','Cloc. Eso es que no.'],clo:['Doña Clo no se toca. Se saluda.','Ha apuntado tu nombre.','«Más brío», dice. Creo.']};
+return{LECHE,PETICION,RATA,ORDEN,CLO,GENTE,CASINO,ACERTIJO,NO,MISION}
 })();
