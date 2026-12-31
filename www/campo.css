@@ -67,3 +67,8 @@ dialog.tablon{background:repeating-linear-gradient(#c08a4c 0 38px,#8a5830 38px 4
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* temporadas */
 .tempo{position:relative;height:190px;background:50% 62%/420px auto var(--dia);box-shadow:0 0 0 4px #080a1c;margin:4px 4px 16px;display:grid;place-items:center}.tempo canvas{height:120px;filter:drop-shadow(0 6px 0 #0b072266);animation:cerca .5s cubic-bezier(.2,1.8,.4,1)}.mis li.tem{box-shadow:inset 0 0 0 3px #ffd23f}
+/* adornos */
+.ador{grid-template-columns:1fr 1fr}.ador li{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;gap:8px;padding:8px}.ador li>span{display:grid;place-items:center;height:104px;background:#0d0828}.ador .dos{flex-direction:column;gap:12px}.ador b{font-size:24px}
+#coloca{display:none;position:absolute;left:0;right:0;bottom:calc(14px + var(--sb));width:min(calc(100% - 24px),430px);margin:auto;padding:14px;background:#1c1244;box-shadow:inset 0 0 0 4px #ffd23f,0 0 0 4px #080a1c}#coloca h2{font:400 24px/1 var(--pix);color:#ffe98a;margin:2px 4px 14px}
+.coloca #coloca{display:block}.coloca #semillas,.coloca #pista,.coloca #lado,.coloca #hMis{display:none}
+@media (max-height:660px){#lado{gap:10px;top:calc(126px + var(--st))}#lado .px{min-height:42px;height:42px}}

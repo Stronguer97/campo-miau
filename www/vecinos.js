@@ -54,6 +54,7 @@ const MISION=[
  {id:'siesta',t:'Echa una siesta de 20 minutos',de:1,n:cue('siesta'),big:50},
  {id:'visita1',t:'Acierta con una visita',de:1,n:cue('visita'),big:40},
  {id:'cruce1',t:'Consigue algo que no has sembrado',de:1,n:S=>Object.keys(S.alb).length,big:100},
+ {id:'adorno1',t:'Pon un adorno',de:1,n:cue('adorna'),big:40},
  {id:'sardinas',t:'Recoge 18 sardinas',de:18,n:rec('sardina'),big:80},
  {id:'almacen',t:'Amplía el almacén',de:1,n:S=>S.alm,big:60},
  {id:'envio12',t:'Envía 12 encargos',de:12,n:cue('envia'),sem:'caja'},
@@ -72,6 +73,7 @@ const MISION=[
  {id:'pozo',t:'Tira tres cosas al pozo',de:3,n:cue('pozo'),big:100},
  {id:'cruce4',t:'Descubre los cuatro cruces',de:4,n:S=>Object.keys(S.alb).length,big:600},
  {id:'huerto6',t:'Compra el sexto huerto',de:6,n:S=>S.huertos.length,big:300},
+ {id:'adorno12',t:'Ten 12 adornos puestos',de:12,n:S=>S.ador.length,big:400},
  {id:'rico',t:'Gana 10.000 bigotes en total',de:1e4,n:cue('ganado'),big:1000}
 ];
 const LECHE=['Leche. No me digas de quién.','La clientela repite. Yo no pregunto.','Leche para la barra. Si maúlla, no la quiero.'];
