@@ -6,4 +6,4 @@ Una granja de gatos: siembras, crías animales y sirves pedidos. Del género de 
 
 Desde el móvil Android, abre la [última versión](https://github.com/Stronguer97/campo-miau/releases/latest) y descarga `campo-miau.apk`. Después, el propio juego avisa cuando hay una nueva.
 
-Ya se puede sembrar y cosechar. Los encargos, los animales y lo demás van llegando por etapas: están en el [plan](docs/backlog.md).
+Ya se puede sembrar, cosechar, servir encargos y ampliar la granja. Lo demás va llegando por etapas: están en el [plan](docs/backlog.md).

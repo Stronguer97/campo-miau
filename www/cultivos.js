@@ -1,4 +1,4 @@
-/* Los cultivos: cuánto tardan, cuántas plantas caben, cuándo se consigue la semilla y cómo se dibujan. Para añadir uno, una entrada en CULTIVO y sus dibujos en DIB. */
+/* Los cultivos: cuánto tardan, cuántas plantas caben, cuánto valen en bigotes, a cuántas cosechas se conseguía la semilla antes de las misiones (pide) y cómo se dibujan. Para añadir uno, una entrada en CULTIVO y sus dibujos en DIB. */
 window.Cultivos=(()=>{
 const{lienzo,sobre}=Gatos,O='#0b0722',CLA='#7cdc70',VE='#3fae58',TA='#2f8a48',MIN=6e4;
 const d=(w,h,f)=>sobre(lienzo(w,h),()=>layer(f,O,w,h));
@@ -24,11 +24,11 @@ const DIB={
   fruto:d(28,28,()=>{E(14,16,11,9.5,'#e8305a');E(9,12,3.5,2.5,'#ff8fa8');P([[14,8],[6,6],[11,11]],TA);P([[14,8],[22,6],[17,11]],TA);P([[14,8],[13,14],[16,14]],VE);R(13,3,2,5,TA)})},
 };
 const CULTIVO={
- tomate:{n:'Tomates',min:1,cabe:9,pide:0,d:'Normales y corrientes. Alguien tenía que serlo.',frase:['Un tomate. Qué exótico.','Esto lo comen los humanos, ¿no?']},
- ovillo:{n:'Ovillos',min:3,cabe:9,pide:0,d:'De lana, de los que ruedan. Imposible recogerlos sin perseguirlos.',frase:['Este me lo quedo yo.','No lo persigo. Lo acompaño.']},
- sardina:{n:'Sardinas de secano',min:20,cabe:9,pide:27,d:'Crecen en tierra y no quieren hablar del mar.',frase:['Frescas y sin espinas. Mentira.','¿Y si cenamos ya?']},
- cascabel:{n:'Cascabeles',min:120,cabe:9,pide:72,d:'Los ponen en los collares para saber dónde estás. Aquí los cultivas tú.',frase:['Así no hay quien aceche.','Clin, clin. Qué vergüenza.']},
- caja:{n:'Cajas de cartón',min:360,cabe:4,pide:126,d:'Salen vacías. Nadie explica lo de los ojos.',frase:['Si quepo, es mía.','Dentro hay alguien. Ah, no: soy yo.']}
+ tomate:{n:'Tomates',uno:'tomate',un:'un tomate',min:1,vale:2,cabe:9,pide:0,d:'Normales y corrientes. Alguien tenía que serlo.',frase:['Un tomate. Qué exótico.','Esto lo comen los humanos, ¿no?']},
+ ovillo:{n:'Ovillos',uno:'ovillo',un:'un ovillo',min:3,vale:4,cabe:9,pide:0,d:'De lana, de los que ruedan. Imposible recogerlos sin perseguirlos.',frase:['Este me lo quedo yo.','No lo persigo. Lo acompaño.']},
+ sardina:{n:'Sardinas de secano',uno:'sardina de secano',un:'una sardina',min:20,vale:10,cabe:9,pide:27,d:'Crecen en tierra y no quieren hablar del mar.',frase:['Frescas y sin espinas. Mentira.','¿Y si cenamos ya?']},
+ cascabel:{n:'Cascabeles',uno:'cascabel',un:'un cascabel',min:120,vale:26,cabe:9,pide:72,d:'Los ponen en los collares para saber dónde estás. Aquí los cultivas tú.',frase:['Así no hay quien aceche.','Clin, clin. Qué vergüenza.']},
+ caja:{n:'Cajas de cartón',uno:'caja de cartón',un:'una caja',min:360,vale:90,cabe:4,pide:126,d:'Salen vacías. Nadie explica lo de los ojos.',frase:['Si quepo, es mía.','Dentro hay alguien. Ah, no: soy yo.']}
 };
 const tarda=c=>CULTIVO[c].min*MIN;
 // 0 a 1: cuánto ha crecido
