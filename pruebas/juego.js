@@ -1,0 +1,50 @@
+// Prueba de la partida en un navegador, con el dedo de verdad: node pruebas/juego.js [carpeta para capturas]. Hace falta Playwright.
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('assert'),raiz=path.join(__dirname,'..','www'),sale=process.argv[2];
+const tipo={'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webp':'image/webp','.woff2':'font/woff2'};
+const s=http.createServer((q,r)=>fs.readFile(path.join(raiz,path.normalize(q.url.split('?')[0])),(e,d)=>{r.writeHead(e?404:200,{'content-type':tipo[path.extname(q.url.split('?')[0])]||'text/plain'});r.end(d)})).listen(0,'127.0.0.1',async()=>{
+ const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),url=`http://127.0.0.1:${s.address().port}/index.html`,fallos=[];
+ const abre=async(cx,q='')=>{const p=await cx.newPage();p.on('pageerror',e=>fallos.push(e.message));p.on('console',m=>m.type()==='error'&&fallos.push(m.text()));await p.goto(url+q);await p.waitForSelector('#eIn:not([disabled])',{timeout:20000});return p};
+ const foto=(p,n)=>sale&&p.screenshot({path:`${sale}/${n}.png`}),E=(p,f,a)=>p.evaluate(f,a);
+ const entra=async p=>{await p.click('#eIn');await p.waitForFunction(()=>document.documentElement.dataset.v==='granja');await p.waitForTimeout(700)};
+ // Dedo por encima de una lista de puntos, a saltos largos como un gesto rápido
+ const pasa=async(p,l,n=2)=>{await p.mouse.move(...l[0]);await p.mouse.down();for(const q of l.slice(1))await p.mouse.move(...q,{steps:n});await p.mouse.up()};
+ const huerto=(p,i)=>E(p,i=>{const[x,z]=[[-2.8,-1.45],[0,-1.45],[2.8,-1.45]][i];return Granja.enPantalla(x,z,.1)},i);
+ try{
+  const cx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});let p=await abre(cx,'?luz=0');await p.waitForTimeout(300);await foto(p,'1-entrada');await entra(p);await foto(p,'2-llegada');
+  // cosechar los ovillos del principio de una pasada
+  let pl=await E(p,()=>Granja.plantas.map(a=>a.slice(1)));assert.equal(pl.length,9);const quita=pl.slice().sort((a,b)=>a[1]-b[1]);
+  await p.mouse.move(...quita[0]);await p.mouse.down();for(const q of quita.slice(1,6))await p.mouse.move(...q,{steps:2});await foto(p,'3-cosecha');for(const q of quita.slice(6))await p.mouse.move(...q,{steps:2});await p.mouse.up();
+  let S=await E(p,()=>Campo.S);assert.equal(S.total,9);assert.equal(S.cesta.ovillo,9);assert.equal(S.huertos[0].c,'');
+  await p.waitForFunction(()=>Granja.vuelos===0&&document.querySelector('#hCes b').textContent==='9');
+  // sembrar los tres huertos arrastrando un tomate, sin soltar
+  const t=await p.locator('.saco[data-c=tomate]').boundingBox(),h=[];for(const i of[0,1,2])h.push(await huerto(p,i));
+  await p.mouse.move(t.x+30,t.y+30);await p.mouse.down();for(const q of h)await p.mouse.move(...q,{steps:6});await foto(p,'4-siembra');await p.mouse.up();
+  S=await E(p,()=>Campo.S);assert.deepEqual(S.huertos.map(h=>h.c),['tomate','tomate','tomate']);await p.waitForTimeout(700);assert.equal(await E(p,()=>document.documentElement.classList.contains('siembra')),false);
+  // verde no se recoge: arrastrar encima mueve el mapa
+  const c0=await E(p,()=>Granja.cam.x);await pasa(p,[h[1],[h[1][0]-90,h[1][1]]],5);assert.equal((await E(p,()=>Campo.S)).total,9);assert((await E(p,()=>Granja.cam.x))>c0+40,'el mapa se mueve');
+  await p.waitForTimeout(500);const v=await huerto(p,1);await p.mouse.click(...v);await p.waitForTimeout(200);assert.match(await p.textContent('#globo'),/Tomates: quedan \d+ s/);await foto(p,'5-creciendo');
+  // se cierra a medias, pasan dos minutos y sigue ahí
+  await E(p,()=>Campo._pasa(12e4));await p.close();p=await abre(cx,'?luz=1');await entra(p);
+  for(let k=0;k<3;k++){pl=await E(p,()=>Granja.plantas.map(a=>a.slice(1)));if(pl.length)await pasa(p,pl,3)}
+  S=await E(p,()=>Campo.S);assert.equal(S.total,36);await p.waitForSelector('dialog[open] .cesta');await foto(p,'6-semilla');await p.click('dialog .oro');await p.waitForTimeout(400);
+  // toque en una semilla: va al primer huerto vacío
+  await p.click('.saco[data-c=sardina]');await p.waitForTimeout(300);S=await E(p,()=>Campo.S);assert.equal(S.huertos[0].c,'sardina');
+  await p.click('.saco[data-c=caja]');await p.waitForTimeout(200);assert.match(await p.textContent('#globo'),/Me faltan 90/);
+  await p.click('#hCes');await foto(p,'7-cesta');await p.click('.x');
+  // todo lo que se toca responde, y el gato llega a todos sus rincones
+  await E(p,()=>{for(const n of['casa','pozo','espanta','furgo','arbol','farol','venta','solarq','solarg'])Campo.juego.cosa(n);for(let i=0;i<7;i++)Campo.juego.cosa('estanque')});await p.waitForTimeout(300);await foto(p,'8-atardecer');
+  await p.click('#hAj');await foto(p,'9-ajustes');await p.click('[data-k=musica]');assert.equal((await E(p,()=>Campo.S)).aj.musica,false);
+  assert.equal(await E(p,()=>Campo.atras()),true);assert.equal(await E(p,()=>Campo.atras()),true);assert.equal(await E(p,()=>document.documentElement.dataset.v),'entrada');assert.equal(await E(p,()=>Campo.atras()),false);await p.close();
+  // de noche, con todos los cultivos y en un móvil estrecho
+  const cn=await b.newContext({viewport:{width:360,height:640},deviceScaleFactor:2});await cn.addInitScript(()=>{const t=Date.now()-9e7;localStorage.campomiau1=JSON.stringify({v:1,total:130,huertos:[{c:'caja',t,q:0},{c:'cascabel',t,q:0},{c:'sardina',t,q:0}],raro:7,pasos:{cosecho:1,llego:1}})});
+  p=await abre(cn,'?luz=2');await foto(p,'10-entrada-noche');await entra(p);await foto(p,'11-noche');pl=await E(p,()=>Granja.plantas.map(a=>a.slice(1)));assert.equal(pl.length,22);await pasa(p,pl,2);await foto(p,'12-noche-cosecha');S=await E(p,()=>Campo.S);assert.equal(S.total,152);assert.equal(S.raro,7,'lo desconocido se conserva');await p.close();
+  // partida rota: se aparta y se empieza de nuevo
+  const cr=await b.newContext();await cr.addInitScript(()=>{localStorage.campomiau1='{roto'});p=await abre(cr);assert.equal(await E(p,()=>Campo.S.total),0);assert.equal(await E(p,()=>localStorage['campomiau1-rota']),'{roto');await p.close();
+  // dentro del móvil: avisa de la versión nueva al abrir y deja seguir; sin conexión también se entra
+  for(const red of[true,false]){const ca=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});await ca.addInitScript(()=>{window.pedido=[];window.Capacitor={isNativePlatform:()=>true,Plugins:{App:{getInfo:async()=>({build:'1',version:'0.1.1'}),addListener(){},minimizeApp(){}},Updater:{addListener(){},canInstall:async()=>({ok:true}),install:async o=>{pedido.push(o.url)}}}}});
+   const u='https://github.com/Stronguer97/campo-miau/releases/download/v0.1.2/campo-miau.apk';await ca.route('https://api.github.com/**',r=>red?r.fulfill({json:[2,1].map(n=>({tag_name:'v0.1.'+n,published_at:'2026-12-31T12:00:00Z',body:'Cosas nuevas '+n+'\n\nCo-Authored-By: X',assets:[{name:'campo-miau.apk',size:5e6,browser_download_url:u}]}))}):r.abort());
+   p=await abre(ca);if(red){await p.waitForSelector('#getup');await foto(p,'13-actualizar');assert.doesNotMatch(await p.textContent('dialog'),/Co-Authored/);await p.click('dialog [data-x]:not(.x)');assert.match(await p.textContent('#eUp'),/Actualizar/);await p.click('#eUp');await p.click('#getup');await p.waitForFunction(()=>pedido.length);assert.deepEqual(await E(p,()=>pedido),[u]);await p.click('.x');await p.click('#eNew');await p.waitForSelector('.hist li.mia')}
+   else{await p.waitForFunction(()=>/Sin conexión/.test(document.querySelector('#eUp').textContent));for(let i=fallos.length;i--;)if(/ERR_FAILED/.test(fallos[i]))fallos.splice(i,1);await entra(p)}await p.close()}
+  assert.deepEqual(fallos,[]);console.log('Todo bien');
+ }catch(e){console.error(e.message,fallos);process.exitCode=1}
+ await b.close();s.close()});

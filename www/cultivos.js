@@ -1,0 +1,38 @@
+/* Los cultivos: cuánto tardan, cuántas plantas caben, cuándo se consigue la semilla y cómo se dibujan. Para añadir uno, una entrada en CULTIVO y sus dibujos en DIB. */
+window.Cultivos=(()=>{
+const{lienzo,sobre}=Gatos,O='#0b0722',CLA='#7cdc70',VE='#3fae58',TA='#2f8a48',MIN=6e4;
+const d=(w,h,f)=>sobre(lienzo(w,h),()=>layer(f,O,w,h));
+const hoja=(x,y,f)=>{P([[x,y],[x+f*7,y-5],[x+f*8,y-1],[x+f*3,y+2]],VE);px(x+f*4,y-2,CLA);px(x+f*5,y-2,CLA)};
+const cascabel=(a,b,r,k='#ffc42c',l='#fff2a8',s='#a8601c')=>{E(a,b,r,r,k);E(a-r*.28,b-r*.36,r*.3,r*.26,l);R(a-r+1,b+1,r*2-1,1,s);R(a,b+2,1,Math.max(1,r-2.5),'#5a2a10')};
+const pez=()=>{P([[12,24],[6,31],[18,31]],'#2c6c94');E(12,14,5.5,11,'#4f9ec4');E(14,14,3,9,'#dff4fa');P([[7,12],[3,17],[8,18]],'#2c6c94');E(11,7,2,2,'#fff');R(11,7,1,1,O);R(8,12,1,8,'#2c6c94');px(10,11,'#a8e0f4');px(10,15,'#a8e0f4')};
+// joven: aún crece · maduro: se puede recoger · fruto: lo que vuela a la cesta y sale en los menús
+const DIB={
+ brote:d(18,14,()=>{R(8,6,2,7,TA);hoja(9,8,1);hoja(9,7,-1)}),
+ ovillo:{joven:d(20,22,()=>{R(9,9,2,12,TA);hoja(10,18,1);hoja(10,16,-1);E(10,7,4,4,'#c83466');px(8,6,'#ff7aa8');px(9,5,'#ff7aa8')}),
+  maduro:d(24,32,()=>{R(11,16,2,15,TA);hoja(12,28,1);hoja(12,25,-1);E(12,10,8,8,'#e0407a');E(10,7,4,3,'#ff7aa8');for(let i=0;i<7;i++){px(6+i,12-i,'#a81c50');px(8+i,14-i,'#a81c50');px(11+i,16-i,'#ffb0c8')}R(18,15,1,5,'#ff7aa8');px(19,20,'#ff7aa8')}),
+  fruto:Dibujos.simbolo('ovillo')},
+ sardina:{joven:d(20,20,()=>{hoja(10,18,1);hoja(10,18,-1);E(10,13,3.5,5,'#4f9ec4');P([[10,9],[4,2],[16,2]],'#2c6c94');px(9,12,'#a8e0f4')}),
+  maduro:d(24,34,()=>{hoja(12,32,1);hoja(12,32,-1);hoja(13,29,1);pez()}),fruto:Dibujos.simbolo('sardina')},
+ cascabel:{joven:d(22,24,()=>{R(10,6,2,17,TA);hoja(11,21,1);hoja(11,19,-1);for(const[a,b]of[[6,11],[16,9],[11,5]])E(a,b,2.6,2.6,'#8ab84a'),px(a-1,b-1,'#d8f098')}),
+  maduro:d(26,32,()=>{R(12,8,2,23,TA);hoja(13,29,1);hoja(13,27,-1);cascabel(7,14,5.5);cascabel(19,11,5.5);cascabel(13,5,4)}),
+  fruto:d(28,28,()=>{R(12,1,5,4,'#a8601c');R(13,2,3,2,'#ffe98a');cascabel(14,15,10)})},
+ caja:{joven:d(24,20,()=>{hoja(12,18,1);hoja(11,18,-1);R(6,7,12,9,'#c08848');R(6,7,12,3,'#e0ac68');R(11,7,2,9,'#ecc484')}),
+  maduro:d(28,28,()=>{hoja(14,26,1);hoja(13,26,-1);R(5,11,18,13,'#c08848');R(5,11,18,5,'#3a1c20');P([[5,11],[0,7],[3,5],[9,11]],'#e0ac68');P([[23,11],[28,7],[25,5],[18,11]],'#e0ac68');R(8,13,2,2,'#ffd23f');R(14,13,2,2,'#ffd23f');R(5,16,18,8,'#d49c5c');R(12,16,4,8,'#ecc484');R(7,20,3,2,'#8a5830')}),
+  fruto:d(28,28,()=>{R(4,9,20,16,'#d49c5c');R(4,9,20,6,'#3a1c20');P([[4,9],[0,4],[4,2],[9,9]],'#e0ac68');P([[24,9],[28,4],[24,2],[19,9]],'#e0ac68');R(9,11,3,3,'#ffd23f');R(16,11,3,3,'#ffd23f');R(4,15,20,1,'#ecc484');R(12,15,4,10,'#ecc484');R(6,20,4,2,'#8a5830')})},
+ tomate:{joven:d(22,22,()=>{R(10,8,2,13,'#7a4a24');E(11,10,7,7,TA);E(8,7,4,3,'#54b45a');for(const[a,b]of[[7,12],[14,8],[13,14]])E(a,b,2,2,'#a8d85a')}),
+  maduro:d(26,30,()=>{R(12,8,2,21,'#7a4a24');E(13,14,10,10,TA);E(9,9,5,4,'#54b45a');for(const[a,b]of[[7,15],[17,11],[14,20],[20,19],[11,8]]){E(a,b,3,3,'#e8305a');px(a-1,b-1,'#ffb0b8')}}),
+  fruto:d(28,28,()=>{E(14,16,11,9.5,'#e8305a');E(9,12,3.5,2.5,'#ff8fa8');P([[14,8],[6,6],[11,11]],TA);P([[14,8],[22,6],[17,11]],TA);P([[14,8],[13,14],[16,14]],VE);R(13,3,2,5,TA)})},
+};
+const CULTIVO={
+ tomate:{n:'Tomates',min:1,cabe:9,pide:0,d:'Normales y corrientes. Alguien tenía que serlo.',frase:['Un tomate. Qué exótico.','Esto lo comen los humanos, ¿no?']},
+ ovillo:{n:'Ovillos',min:3,cabe:9,pide:0,d:'De lana, de los que ruedan. Imposible recogerlos sin perseguirlos.',frase:['Este me lo quedo yo.','No lo persigo. Lo acompaño.']},
+ sardina:{n:'Sardinas de secano',min:20,cabe:9,pide:27,d:'Crecen en tierra y no quieren hablar del mar.',frase:['Frescas y sin espinas. Mentira.','¿Y si cenamos ya?']},
+ cascabel:{n:'Cascabeles',min:120,cabe:9,pide:72,d:'Los ponen en los collares para saber dónde estás. Aquí los cultivas tú.',frase:['Así no hay quien aceche.','Clin, clin. Qué vergüenza.']},
+ caja:{n:'Cajas de cartón',min:360,cabe:4,pide:126,d:'Salen vacías. Nadie explica lo de los ojos.',frase:['Si quepo, es mía.','Dentro hay alguien. Ah, no: soy yo.']}
+};
+const tarda=c=>CULTIVO[c].min*MIN;
+// 0 a 1: cuánto ha crecido
+const crece=(h,ya=Date.now())=>h.c?Math.max(0,Math.min(1,(ya-h.t)/tarda(h.c))):0;
+const falta=ms=>{const m=Math.ceil(ms/MIN);if(ms<MIN)return Math.max(1,Math.ceil(ms/1e3))+' s';if(m<60)return m+' min';const h=m/60|0;return h+' h'+(m%60?` ${m%60} min`:'')};
+return{CULTIVO,DIB,ORDEN:Object.keys(CULTIVO),tarda,crece,falta,maduro:(h,ya)=>!!h.c&&crece(h,ya)>=1}
+})();
