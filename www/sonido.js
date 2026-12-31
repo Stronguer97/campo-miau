@@ -42,6 +42,14 @@ const S={
  agua(t){for(let i=0;i<4;i++){const f=400+Math.random()*600;nota(f,t+i*.05,.07,.1,{f:f*1.8})}soplo(t,.2,.12,1800,600)},
  eco(t){[0,.28,.54].forEach((k,i)=>nota(300,t+k,.16,.2/(i+1),{f:230}))},
  pato(t){for(const k of[0,.16])nota(620,t+k,.09,.16,{w:'sawtooth',f:430})},
+ papel(t){soplo(t,.05,.2,2600,4200,{eco:0});soplo(t+.05,.06,.14,3600,2200,{eco:0})},
+ rompe(t){for(let i=0;i<5;i++)soplo(t+i*.045,.04,.2,3000+Math.random()*2000,1800,{eco:0})},
+ sello(t){nota(120,t,.12,.5,{f:60,eco:0});soplo(t,.05,.3,900,400,{eco:0})},
+ // Monedas: cuantas más, más largo
+ cobra(t,n=10){const k=Math.min(12,3+Math.floor(Math.log2(n+1)));for(let i=0;i<k;i++)campana(sube(i+2,660),t+i*.05,.07,.3)},
+ logro(t){[523,659,784,1047].forEach((f,i)=>campana(f,t+i*.09,.13,.7));campana(1319,t+.4,.12,1.1)},
+ obra(t){for(const k of[0,.14,.28]){nota(170,t+k,.07,.45,{f:80,eco:0});soplo(t+k,.04,.25,2000,700)}campana(784,t+.46,.1,.8)},
+ motor(t){for(let i=0;i<16;i++)nota(70+i*2.5,t+.35+i*.11,.09,.1,{w:'sawtooth',f:52+i*2,eco:0})},
  no(t){nota(196,t,.1,.16,{w:'triangle',f:180});nota(156,t+.11,.16,.16,{w:'triangle',f:140})}
 };
 /* Guitarra: cada cuerda es un golpe de ruido que se va suavizando. Se calcula una vez por nota. */
@@ -56,7 +64,7 @@ const compas=()=>{if(!ac||ac.state!=='running')return;const ya=ac.currentTime;if
  // El campo: pájaros de día, grillos de noche
  if(api.si&&ya>ani){if(api.noche>.5){const f=4200+Math.random()*400;for(let j=0;j<2+Math.random()*2;j++)for(let i=0;i<4;i++)nota(f,ya+.05+j*.28+i*.03,.018,.014,{eco:0});ani=ya+.9+Math.random()*2.2}
   else{const f=2200+Math.random()*1500,n=2+Math.random()*4|0;for(let i=0;i<n;i++)nota(f*(1+Math.random()*.25),ya+.05+i*.11,.06,.016,{f:f*(1.15+Math.random()*.3)});ani=ya+3+Math.random()*7}}};
-const TACTO={toque:()=>8,sembrar:()=>14,tomate:()=>9,ovillo:()=>[5,20,5],sardina:()=>[8,25,6],cascabel:()=>[4,22,4,22,4],caja:()=>18,semilla:()=>[12,60,12,60,30],puerta:()=>[12,130,12,130,12],claxon:()=>[40,60,40],miau:()=>20,hojas:()=>10,agua:()=>10,toc:()=>10,pato:()=>[10,60,10]};
+const TACTO={sello:()=>25,cobra:()=>[8,30,8],logro:()=>[15,60,15,60,40],obra:()=>[20,120,20,120,20],papel:()=>6,rompe:()=>[6,30,6,30,6],motor:()=>[30,40,30,40,30],toque:()=>8,sembrar:()=>14,tomate:()=>9,ovillo:()=>[5,20,5],sardina:()=>[8,25,6],cascabel:()=>[4,22,4,22,4],caja:()=>18,semilla:()=>[12,60,12,60,30],puerta:()=>[12,130,12,130,12],claxon:()=>[40,60,40],miau:()=>20,hojas:()=>10,agua:()=>10,toc:()=>10,pato:()=>[10,60,10]};
 for(const k in S)api[k]=(x,espera=0)=>{if(TACTO[k])api.vibra(TACTO[k](x));if(!api.si)return;try{montar();const va=()=>S[k](ac.currentTime+.005+espera,x);if(ac.state==='running')va();else ac.resume().then(()=>{if(k!=='paso')va()})}catch{}};
 api.campo=()=>{try{montar();ac.resume();reloj??=setInterval(compas,250)}catch{}};
 api.pausa=v=>{if(ac)v?ac.suspend():ac.resume()};

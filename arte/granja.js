@@ -40,6 +40,7 @@ const S={
  pino:spr(40,62,()=>{R(18,46,5,15,'#6a3c28');for(let i=0;i<4;i++){const y=6+i*11,w=7+i*4;P([[20,y-6],[20+w,y+12],[20-w,y+12]],'#1f7a54');P([[19,y-3],[19,y+9],[20-w+3,y+10]],'#3a9e58')}}),
  arbol:spr(56,62,()=>{R(25,42,6,19,'#6a3c28');R(25,42,2,19,'#9a5c30');for(const[a,b,r]of[[28,20,17],[14,28,12],[42,28,12],[28,34,14]])E(a,b,r,r*.9,'#24784e');for(const[a,b,r]of[[25,16,13],[13,25,8],[39,25,8]])E(a,b,r,r*.8,'#3a9e58');for(const[a,b,r]of[[21,12,7],[10,22,4],[36,21,4]])E(a,b,r,r*.7,'#7cc860');for(const[a,b]of[[17,32],[33,26],[44,33],[25,40],[31,12]]){E(a,b,2.5,2.5,'#ff8a3a');px(a-1,b-1,'#ffd8a0')}}),
  mata:spr(28,18,()=>{E(9,11,8,6,'#24784e');E(19,10,8,7,'#24784e');E(8,9,5,3,'#54b45a');E(18,7,5,3,'#54b45a')}),
+ tablon:spr(56,50,()=>{R(5,12,4,37,'#7a4424');R(47,12,4,37,'#7a4424');R(3,12,50,26,'#9a5c30');R(5,14,46,22,'#c08a4c');for(const y of[21,28])R(5,y,46,1,'#a8703c');P([[0,13],[56,13],[50,3],[6,3]],'#c83450');R(6,3,44,2,'#f46c68');R(1,11,54,2,'#7a1838');for(const x of[12,24,36,46])R(x,4,1,7,'#7a1838');R(9,16,14,17,'#fff');R(26,17,11,13,'#ffe98a');R(40,16,9,15,'#ffc8d8');for(const[a,b,w]of[[11,21,10],[11,24,8],[11,27,9],[28,21,7],[28,24,5],[42,20,5],[42,23,4],[42,26,5]])R(a,b,w,1,'#8a7cb8');for(const x of[15,31,44])R(x,15,2,3,'#e8305a')}),
  espanta:spr(44,62,()=>{R(21,8,3,53,'#7a4424');R(3,25,38,3,'#9a5c30');P([[8,22],[36,22],[32,46],[12,46]],'#3a5aa0');R(3,23,8,5,'#3a5aa0');R(33,23,8,5,'#3a5aa0');P([[17,22],[27,22],[22,36]],'#fff');P([[21,24],[24,24],[25,36],[22,39],[20,36]],'#e8305a');E(22,13,8,8.5,'#f0c8a0');R(18,12,2,2,NEG);R(25,12,2,2,NEG);R(19,17,7,1,'#8a4030');px(18,16,'#8a4030');px(26,16,'#8a4030');E(22,5,8,3,'#6a3c20');R(13,5,3,8,'#6a3c20');for(let i=0;i<4;i++){px(1+i,24+i,'#ffd23f');px(41-i,24+i,'#ffd23f');R(13+i*5,46,1,4,'#ffd23f')}}),
 };
 const cartel=(t,w,k='#d8a864',s='#a8703c')=>spr(w,34,()=>{const ls=t.split('\n'),h=4+ls.length*11;R(w/2-2,h,4,33-h,'#7a4424');R(1,1,w-2,h,k);R(1,h-2,w-2,3,s);T.fillStyle='#5a1030';T.font='14px "Jersey 10"';T.textAlign='center';T.textBaseline='alphabetic';ls.forEach((l,i)=>T.fillText(l,w/2,11+i*11))});
@@ -94,24 +95,32 @@ if(ENT){
 }else{
  const W=760,H=1060,X0=380,Y0=560,M=[],s2=Math.SQRT1_2,pr=(x,y,z)=>[X0+(x-z)*s2*U,Y0+((x+z)*s2*sf-y*cf)*U],P2=(a,b)=>[(a+b)*s2,(b-a)*s2];
  // pieza suelta: pisada [x0,z0,x1,z1] en metros, para saber qué queda delante del gato
- const mueble=(n,b,f)=>{M.push({n,b});capa=n;f();capa='suelo'};
+ // lo que se quita y se pone (opción s:0) no deja sombra en la foto del suelo; k:1 es plano y va debajo de todo
+ const mueble=(n,b,f,o={})=>{M.push({n,b,...(o.k?{k:1}:{})});capa=n;const i=todo.length;f();capa='suelo';if(o.s===0)for(const e of todo.slice(i))e.castShadow=false};
  const cam=(X,Z)=>Math.max(seg(X,Z,-24,7.0,24,7.0,1.0),seg(X,Z,-5.1,-3.5,-5.1,7,.4),seg(X,Z,-9,-3.5,9,-3.5,.42),seg(X,Z,-3.4,-5,-3.4,-3.5,.36));
  piso(suelo(46,46,cam),46,46);{const[a,b]=P2(0,-16.4);fondo(a,-1,b,22,12)}
- // huertos: los de atrás ya son tuyos; los de delante están en venta
- const PX=[-2.8,0,2.8],hue=[];
- PX.forEach((x,i)=>{caja(2.3,.16,2.3,'madera',x,0,-1.45);const p=pon(new THREE.PlaneGeometry(2.08,2.08),m_('surco'),x,.17,-1.45,{c:false});p.rotation.x=-Math.PI/2;hue.push([x,-1.45])});
- PX.forEach((x,i)=>{for(const[a,b,w,d]of[[-1.1,0,.08,2.2],[1.1,0,.08,2.2],[0,-1.1,2.2,.08],[0,1.1,2.2,.08]])caja(w,.07,d,'clara',x+a,0,1.45+b);if(i===1)mueble('venta0',[x-.2,1.35,x+.2,1.55],()=>fig(cartel('Se vende',52),x,0,1.45,.95));for(const[a,b]of[[-.7,-.6],[.6,-.5],[-.5,.7],[.75,.55]])fig(S.mata,x+a,0,1.45+b,.42)});
+ // huertos: los de atrás ya son tuyos; los de delante se compran, y su tierra tapa el solar
+ const PX=[-2.8,0,2.8],hue=[],tierra=(x,z)=>{caja(2.3,.16,2.3,'madera',x,0,z);const p=pon(new THREE.PlaneGeometry(2.08,2.08),m_('surco'),x,.17,z,{c:false});p.rotation.x=-Math.PI/2};
+ PX.forEach(x=>{tierra(x,-1.45);hue.push([x,-1.45])});
+ PX.forEach((x,i)=>{hue.push([x,1.45]);for(const[a,b,w,d]of[[-1.1,0,.08,2.2],[1.1,0,.08,2.2],[0,-1.1,2.2,.08],[0,1.1,2.2,.08]])caja(w,.07,d,'clara',x+a,0,1.45+b);
+  mueble('tierra'+i,[x-1.15,.3,x+1.15,2.6],()=>tierra(x,1.45),{s:0,k:1});
+  mueble('maleza'+i,[x-1,.5,x+1,2.4],()=>{for(const[a,b]of[[-.7,-.6],[.6,-.5],[-.5,.7],[.75,.55]])fig(S.mata,x+a,0,1.45+b,.42)},{s:0,k:1});
+  mueble('venta'+i,[x-.2,1.35,x+.2,1.55],()=>fig(cartel('Se vende',52),x,0,1.45,.95),{s:0})});
  mueble('casa',[-5.2,-7.2,-1.7,-4.8],()=>casa(-3.4,0,-6));
  mueble('pozo',[-.8,-6,.6,-4.6],()=>pozo(-.1,-5.3));
- mueble('espanta',[5.0,2.0,5.4,2.4],()=>fig(S.espanta,5.2,0,2.2));
- mueble('furgo',[.9,6.3,3.7,7.5],()=>furgo(2.3,6.9));
+ mueble('espanta',[6.0,-1.2,6.4,-.8],()=>fig(S.espanta,6.2,0,-1));
+ mueble('furgo',[.9,6.3,3.7,7.5],()=>furgo(2.3,6.9),{s:0}); // sale a repartir: su sombra va aparte
+ mueble('tablon',[2.7,4.7,4.1,5.1],()=>fig(S.tablon,3.4,0,4.9));
+ // la verja, sobre el camino de la entrada: ahí esperan las visitas
+ mueble('verja',[-6.1,4.85,-4.1,5.15],()=>{for(const x of[-6,-4.2]){caja(.2,2.5,.2,'madera',x,0,5);caja(.3,.1,.3,'clara',x,2.5,5)}caja(2.3,.18,.18,'madera',-5.1,2.25,5);caja(1.25,.5,.1,'clara',-5.1,1.72,5.05);oreja(grupo(-5.1,2.4,5),-.45,0,'#e8305a','#ff9ab8');oreja(grupo(-5.1,2.4,5),.45,0,'#e8305a','#ff9ab8')});
+ mueble('valla0',[-7.9,4.9,-6.2,5.1],()=>valla(-7.8,5,-6.25,5));mueble('valla1',[-4,4.9,-2.4,5.1],()=>valla(-3.95,5,-2.5,5));
  // lo que llegará: solares con su cartel
  mueble('solarq',[2.1,-6.9,5.0,-4.9],()=>{for(const[a,b]of[[2.2,-6.8],[4.9,-6.8],[2.2,-5],[4.9,-5]])caja(.12,1.1+rnd()*.5,.12,'clara',a,0,b);for(let i=0;i<4;i++)caja(1.5,.12,.24,'clara',3.2,i*.12,-6.1+(i%2)*.06);caja(.7,.7,.7,'lona',4.35,0,-6.2);fig(cartel('Pronto:\nqueso',46),3.6,0,-5.1)});
  mueble('solarg',[-8.4,-2.6,-6,.6],()=>{valla(-8.3,-2.5,-6.1,-2.5);valla(-8.3,-2.5,-8.3,.5);valla(-8.3,.5,-6.1,.5);valla(-6.1,-2.5,-6.1,.5);fig(cartel('Se busca\ngallina',50),-7.1,0,-.8)});
  {const x0=-4.35,x1=4.5,z0=-3,z1=3;[[x0,z0],[x1,z0],[x0,z1],[x1,z1]].forEach(([a,b],i)=>mueble('farol'+i,[a-.1,b-.1,a+.1,b+.1],()=>farol(a,b)));mueble('guir0',[x0,z0-.03,x1,z0+.03],()=>guirnalda(x0,z0,x1,z0));mueble('guir1',[x0-.03,z0,x0+.03,z1],()=>guirnalda(x0,z0,x0,z1))}
  estanque(8.2,2.3,1.5,1.25);
  // árboles sueltos por donde pasa el gato, y el resto pegados al fondo
- [[-6.6,3.2],[6.6,-1.6],[-.6,4.7],[6.2,5.0]].forEach(([a,b],i)=>mueble('arbol'+i,[a-.2,b-.2,a+.2,b+.2],()=>fig(i===1?S.pino:S.arbol,a,0,b)));
+ [[-6.6,3.2],[8.6,-.6],[1.5,9.6],[7,5.4]].forEach(([a,b],i)=>mueble('arbol'+i,[a-.2,b-.2,a+.2,b+.2],()=>fig(i===1?S.pino:S.arbol,a,0,b)));
  [[-8.8,-13.6],[-6.4,-14.2],[-3.6,-13.4],[-1,-14.3],[2,-13.8],[4.8,-14.2],[7.6,-13.5],[-8.4,-9.5],[-5.6,-11],[-2.6,-10],[.6,-11.4],[3.6,-10.2],[6.6,-11],[8.8,-9.6],[-8.6,-6.6],[7.6,-7.6],[9.2,-5.4],[-7,-8.2],[8.4,3.4],[-8.8,5.8],[-9,1.6],[9,10.4],[6.8,12.6],[3.6,11.8],[8.8,14.4],[-8.8,10.6],[-6.2,12.6],[-3,14.2],[.4,13.6],[-8.6,15.4],[5.4,15.8],[-5,17],[2.2,17.2],[8.8,18.4],[-1.6,18.8],[-8.2,19.2]].sort((a,b)=>a[1]-b[1]).forEach(([a,b])=>{const w=P2(a,b);if(cam(...w)<-.5)fig(rnd()<.55?S.arbol:S.pino,w[0],0,w[1])});
  [[-4,10],[0,11.6],[5.4,9.8],[-7.2,8.4],[7.4,7.8],[-6,-4.6],[6.4,-8.8]].forEach(([a,b])=>{const w=P2(a,b);fig(S.mata,w[0],0,w[1])});
  const c=camara(W,H,X0,Y0);esc.updateMatrixWorld(true);

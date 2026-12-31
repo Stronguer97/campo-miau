@@ -3,7 +3,7 @@
 window.Granja=(()=>{
 const suave=matchMedia('(prefers-reduced-motion:reduce)'),azar=(a,b)=>a+Math.random()*(b-a),lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=k=>k*k*(3-2*k),s2=Math.SQRT1_2,ESC=1.5;
 const C=Cultivos,LUZ=['dia','tarde','noche'];
-let app,M,J,t=0,luz=0,mundo,capa,brillos,polvo,aire,hilos,cam={x:380,y:500,z:1},vel=[0,0],suelos=[],piezas=[],huertos=[],focos=[],parti=[],vuelos=[],bichos=[],gato,viva=false,mano=false,bajo=0;
+let app,M,J,t=0,luz=0,mundo,capa,brillos,polvo,aire,hilos,cam={x:380,y:500,z:1},vel=[0,0],suelos=[],piezas=[],planos=[],llano,visita=null,avisos={},viaje=null,huertos=[],focos=[],parti=[],vuelos=[],bichos=[],gato,viva=false,mano=false,bajo=0;
 const tex={};const nitida=c=>tex[c.id||(c.id='c'+Math.random())]??=(()=>{const q=PIXI.Texture.from(c,true);q.source.scaleMode='nearest';return q})();
 const mancha=(()=>{const h={};return k=>h[k]??=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,`rgba(${k},1)`);q.addColorStop(.25,`rgba(${k},.45)`);q.addColorStop(1,`rgba(${k},0)`);g.fillStyle=q;g.fillRect(0,0,64,64);return PIXI.Texture.from(c)})()})();
 const pon=(tx,x,y,w,h,en,o={})=>{const s=new PIXI.Sprite(tx);s.anchor.set(o.ax??(o.c?.5:0),o.ay??(o.c?.5:0));s.position.set(x,y);if(w){s.width=w;s.height=h}if(o.add)s.blendMode='add';s.alpha=o.a??1;en.addChild(s);return s};
@@ -30,12 +30,12 @@ async function montar(sitio,juego){
  for(const l of LUZ)I[`piezas-${l}`].source.scaleMode='linear';
  sitio.append(app.canvas);mundo=new PIXI.Container();app.stage.addChild(mundo);
  suelos.push(LUZ.map(l=>pon(I['suelo-'+l],0,0,M.w,M.h,mundo)));
- agua=new PIXI.Container();mundo.addChild(agua);
+ llano=new PIXI.Container();agua=new PIXI.Container();mundo.addChild(llano,agua);
  hilos=new PIXI.Graphics();capa=new PIXI.Container();capa.sortableChildren=true;brillos=new PIXI.Container();polvo=new PIXI.Container();aire=new PIXI.Container();mundo.addChild(capa,hilos,brillos,polvo);app.stage.addChild(aire);
  // piezas: el pie es el punto sobre el que botan
- for(const m of M.muebles){const[x,y,w,h]=m.c,c=new PIXI.Container();c.pivot.set(w/2,h);c.position.set(x+w/2,y+h);capa.addChild(c);suelos.push(LUZ.map(l=>pon(new PIXI.Texture({source:I['piezas-'+l].source,frame:new PIXI.Rectangle(m.p[0],m.p[1],w*2,h*2)}),0,0,w,h,c)));piezas.push({n:m.n,c,x,y,w,h,b:m.b,bota:9})}
+ for(const m of M.muebles){const[x,y,w,h]=m.c,c=new PIXI.Container();c.pivot.set(w/2,h);c.position.set(x+w/2,y+h);(m.k?llano:capa).addChild(c);if(m.n==='furgo'){const[a,b]=[[.95,6.35],[3.7,6.35],[3.9,7.75],[1.15,7.75]].map(([p,q])=>{const[X,Y]=pr(p,q);return[X-x,Y-y]}).reduce((l,p)=>(l[0].push(...p),l),[[]]);c.addChild(new PIXI.Graphics().poly(a).fill({color:0x1a0c28,alpha:.3}))}suelos.push(LUZ.map(l=>pon(new PIXI.Texture({source:I['piezas-'+l].source,frame:new PIXI.Rectangle(m.p[0],m.p[1],w*2,h*2)}),0,0,w,h,c)));(m.k?planos:piezas).push({n:m.n,c,x,y,w,h,b:m.b,bota:9})}
  M.huertos.forEach(([x,z],i)=>{const c=new PIXI.Container();capa.addChild(c);const[X,Y]=pr(x,z);huertos.push({i,x,z,X,Y,c,pl:[],b:[x-1.1,z-1.1,x+1.1,z+1.1]})});
- ordena();
+ ordena();solares();
  M.luces.forEach(([x,y,k])=>{const f=k==='farol',r=f?150:44,q=parseInt(k.slice(1),16),s=pon(mancha(f?'255,190,110':`${q>>16},${q>>8&255},${q&255}`),x,y,r,r,brillos,{c:1,add:1});focos.push({s,x,y,farol:f,f:azar(0,6)})});
  for(let i=0;i<5;i++)bichos.push({k:'agua',s:pon(PIXI.Texture.WHITE,M.estanque[0]+azar(-40,34),M.estanque[1]+azar(-20,18),azar(5,12),1.5,agua),f:azar(0,6)});
  if(!suave.matches){for(let i=0;i<3;i++)bichos.push({k:'mari',s:pon(nitida(MARI[0]),0,0,10,9,polvo,{c:1}),x:azar(200,560),y:azar(380,700),a:azar(0,6),f:azar(0,6),col:i});for(let i=0;i<20;i++)bichos.push({k:'luci',s:pon(mancha('220,255,130'),0,0,14,14,polvo,{c:1,add:1}),x:azar(20,740),y:azar(240,900),f:azar(0,6),v:azar(.3,.8)})}
@@ -56,8 +56,10 @@ const centra=([x,y])=>{cam.x=x;cam.y=y+bajo/2/cam.z;encuadra()};
 
 /* ---- huertos ---- */
 const sitios=c=>C.CULTIVO[c].cabe===4?[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]:[-1,0,1].flatMap(b=>[-1,0,1].map(a=>[a*.64,b*.64]));
-const fase=h=>{const k=C.crece(h);return k>=1?2:k>=.35?1:0};
-const pintaHuerto=(i,como)=>{const h=huertos[i],d=J.S.huertos[i];h.c0=d.c;h.f=d.c?fase(d):-1;h.c.removeChildren().forEach(s=>s.destroy());h.pl=[];h.c.sortableChildren=true;if(!d.c)return;
+const VACIO={c:'',t:0,q:0};const fase=h=>{const k=C.crece(h);return k>=1?2:k>=.35?1:0};
+// Lo que cambia al comprar un huerto: la tierra, la maleza y el cartel del siguiente en venta
+const solares=()=>{const n=J.S.huertos.length-3;for(const p of[...planos,...piezas]){const m=/^(tierra|maleza|venta)(\d)$/.exec(p.n);if(m)p.c.visible=m[1]==='tierra'?+m[2]<n:m[1]==='maleza'?+m[2]>=n:+m[2]===n}};
+const pintaHuerto=(i,como)=>{const h=huertos[i],d=J.S.huertos[i]||VACIO;h.c0=d.c;h.f=d.c?fase(d):-1;h.c.removeChildren().forEach(s=>s.destroy());h.pl=[];h.c.sortableChildren=true;if(!d.c)return;
  sitios(d.c).forEach(([a,b],n)=>{if(d.q>>n&1)return;const[X,Y]=pr(h.x+a,h.z+b,.16),D=C.DIB,q=h.f===0?D.brote:h.f===1?D[d.c].joven:D[d.c].maduro;
   const som=new PIXI.Graphics().ellipse(0,0,10,4).fill({color:0x1a0c28,alpha:.28});som.position.set(X,Y);som.zIndex=-1;h.c.addChild(som);
   const s=pon(nitida(q),X,Y+3,0,0,h.c,{ax:.5,ay:1});s.scale.set(ESC);s.zIndex=a+b+2;s.tint=h.tn=tinte(h.X,h.Y);h.pl.push({s,som,n,X,Y,h,f:azar(0,6),sale:como==='sale'?-n*.045:como==='crece'?-n*.03:9})})};
@@ -67,13 +69,13 @@ const planta=(X,Y,r)=>{let b=null,d=r;for(const h of huertos)if(h.f===2)for(cons
 
 /* ---- cosechar: cada cultivo salta a su manera y acaba en la cesta ---- */
 let racha=0;
-const recoge=p=>{const d=J.S.huertos[p.h.i],c=d.c;if(!c||d.q>>p.n&1)return;racha++;
+const recoge=p=>{const d=J.S.huertos[p.h.i],c=d.c;if(!c||d.q>>p.n&1||J.lleno())return false;racha++;
  J.cosecha(p.h.i,p.n);Sonido[c](racha);
  p.h.pl=p.h.pl.filter(o=>o!==p);p.s.destroy();p.som.destroy();
  const s=pon(nitida(C.DIB[c].fruto),p.X,p.Y-16,0,0,polvo,{c:1});s.scale.set(ESC);s.tint=p.h.tn;
  vuelos.push({s,c,x:p.X,y:p.Y-16,ox:p.X,oy:p.Y-4,k:Math.random()<.5?-1:1,t:0,n:racha});
  chispas(p.X,p.Y-14,{tomate:[0xe8305a,0x54b45a],ovillo:[0xff7aa8,0xffb0c8],sardina:[0xa8e0f4,0xffffff],cascabel:[0xffd23f,0xfff2a8],caja:[0xd49c5c,0xecc484]}[c],suave.matches?3:7);
- letrero('+'+racha,p.X,p.Y-46);gato.feliz=1.2;if(!p.h.pl.length)pintaHuerto(p.h.i)};
+ letrero('+'+racha,p.X,p.Y-46);gato.feliz=1.2;if(!p.h.pl.length)pintaHuerto(p.h.i);return true};
 // Primera parte del vuelo, en el campo; la segunda, a la cesta por encima de todo
 const D1=.42,D2=.42;
 const vuela=(v,dt)=>{v.t+=dt;const k=v.t/D1,q=suave.matches;
@@ -101,7 +103,7 @@ const creaGato=()=>{const h=Gatos.hoja(J.S.gato),src=PIXI.Texture.from(h,true).s
 // Rejilla por la que anda: 1 es que no se puede pisar
 const CE=.3,RX=-9,RZ=-8,RW=62,RH=56;let rejilla;
 const libre=(x,z)=>{const i=Math.floor((x-RX)/CE),j=Math.floor((z-RZ)/CE);return i>=0&&j>=0&&i<RW&&j<RH&&!rejilla[j*RW+i]};
-const haceRejilla=()=>{rejilla=new Uint8Array(RW*RH);const mu=[...piezas.filter(p=>!p.n.startsWith('guir')).map(p=>p.b),...M.huertos.map(([x,z])=>[x-1.15,z-1.15,x+1.15,z+1.15]),...M.huertos.map(([x])=>[x-1.15,.35,x+1.15,2.6])];
+const haceRejilla=()=>{rejilla=new Uint8Array(RW*RH);const mu=[...piezas.filter(p=>!p.n.startsWith('guir')).map(p=>p.b),...M.huertos.map(([x,z])=>[x-1.15,z-1.15,x+1.15,z+1.15])];
  for(let j=0;j<RH;j++)for(let i=0;i<RW;i++){const x=RX+(i+.5)*CE,z=RZ+(j+.5)*CE,[X,Y]=pr(x,z);if(X<30||X>M.w-30||Y>850||((x-8.2)/1.85)**2+((z-2.3)/1.6)**2<1||mu.some(b=>x>b[0]-.2&&x<b[2]+.2&&z>b[1]-.2&&z<b[3]+.2))rejilla[j*RW+i]=1}};
 const cerca=(x,z)=>{if(libre(x,z))return[x,z];let b=null,d=99;for(let j=0;j<RH;j++)for(let i=0;i<RW;i++)if(!rejilla[j*RW+i]){const X=RX+(i+.5)*CE,Z=RZ+(j+.5)*CE,e=Math.hypot(X-x,Z-z);if(e<d){d=e;b=[X,Z]}}return b};
 const recto=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.1);for(let i=1;i<n;i++)if(!libre(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true};
@@ -111,8 +113,18 @@ const busca=(x,z)=>{rejilla||haceRejilla();const f=cerca(x,z),o=cerca(gato.x,gat
  if(!g.has(b))return[];const r=[f];for(let n=de.get(b);n!=null&&n!==a;n=de.get(n))r.unshift([RX+(n%RW+.5)*CE,RZ+((n/RW|0)+.5)*CE]);
  const l=[];let p=[gato.x,gato.z],i=0;while(i<r.length){let k=r.length-1;while(k>i&&!recto(p,r[k]))k--;l.push(p=r[k]);i=k+1}return l};
 const ve=(x,z,prisa,luego)=>{gato.ruta=busca(x,z);gato.prisa=prisa;gato.luego=luego;gato.duerme=0;gato.quieto=0;gato.ocio=azar(7,14);if(!gato.ruta.length&&luego){gato.luego=null;luego()}};
-const acude=i=>{const h=huertos[i],x=h.x+.1,z=-2.95;if(Math.hypot(gato.x-x,gato.z-z)>.7&&gato.va!==i){gato.va=i;ve(x,z,1,()=>gato.va=-1)}};
-const RINCON=[[-.2,-4.1],[-3.4,-4.3],[4.4,2.9],[6.0,2.9],[-4.9,1],[1.4,-3.9],[-1.4,.05],[1.4,.05],[1.6,5.2]];
+const acude=i=>{const h=huertos[i],x=h.x+.1,z=i<3?-2.95:2.95;if(Math.hypot(gato.x-x,gato.z-z)>.7&&gato.va!==i){gato.va=i;ve(x,z,1,()=>gato.va=-1)}};
+const RINCON=[[-.2,-4.1],[-3.4,-4.3],[4.9,2.6],[6.0,2.9],[-4.9,1],[1.4,-3.9],[-5.1,3.4],[1.4,3.4],[2,5.3]];
+// Quien espera en la verja y los avisos que flotan sobre las cosas
+const ponVisita=g=>{if(visita){visita.c.destroy({children:true});visita=null}if(!g)return;const src=PIXI.Texture.from(Gatos.hoja(g),true).source;src.scaleMode='nearest';const T=[4,5,6,7].map(i=>new PIXI.Texture({source:src,frame:new PIXI.Rectangle(i*44,0,44,54)})),c=new PIXI.Container(),[X,Y]=pr(-5.1,4.2);c.addChild(new PIXI.Graphics().ellipse(0,0,17,6).fill({color:0x1a0c28,alpha:.3}));const s=pon(T[0],0,4,0,0,c,{ax:.5,ay:1}),e=ESC*(Gatos.RAZA[g.de]?.tam||1);s.scale.set(e);c.position.set(X,Y);c.zIndex=altura(-5.1,4.2);capa.addChild(c);visita={c,s,T,e,X,Y,salto:9,feliz:0}};
+const EXCL=Gatos.sobre(Gatos.lienzo(13,16),()=>layer(()=>{R(3,1,7,9,'#ffd23f');R(5,2,3,7,'#ffd23f');R(5,2,3,5,'#8a0f38');R(5,8,3,1,'#8a0f38');P([[4,10],[9,10],[6,14]],'#ffd23f')},'#0b0722',13,16));
+const SOBRE={tablon:[3.4,4.9,3.15],verja:[-5.1,4.2,3.1],furgo:[2.3,6.9,2.3]};
+const avisa=(n,si)=>{if(!!avisos[n]===!!si)return;if(!si){avisos[n].destroy();delete avisos[n];return}const[x,z,y]=SOBRE[n],[X,Y]=pr(x,z,y);avisos[n]=pon(nitida(EXCL),X,Y,0,0,polvo,{ax:.5,ay:1});avisos[n].scale.set(2);avisos[n].y0=Y};
+// La furgoneta sale carretera abajo y vuelve por arriba
+const pasoFurgo=dt=>{if(!viaje)return;viaje.t+=dt;const p=viaje.p,t=viaje.t;let d;if(t<.5)d=-.15*Math.sin(t/.5*3.14);else if(t<2.4)d=ease(lim((t-.5)/1.9))*(t-.5)/1.9*13;else if(t<4.4)d=-15;else if(t<6.4)d=-15*(1-ease((t-4.4)/2)**.8);else d=0;
+ p.c.x=p.x+p.w/2+d*s2*M.u;p.c.y=p.y+p.h+d*s2*M.sf*M.u-(d?Math.abs(Math.sin(t*16))*1.2:0);let k=-1;const b=[p.b[0]+d,p.b[1],p.b[2]+d,p.b[3]];orden.forEach((e,i)=>{if(e!==p&&detras(e.b,b))k=i});p.c.zIndex=k*10+6;
+ if(d&&t<2.4&&Math.random()<dt*14){const s=pon(mancha('240,232,255'),p.c.x-44,p.c.y-34,14,14,polvo,{c:1,a:.4});parti.push({s,x:s.x,y:s.y,vx:-14,vy:-10,g:0,t:0,d:.8,crece:1,a:.4})}
+ if(t>=6.4){ordena();p.c.position.set(p.x+p.w/2,p.y+p.h);viaje=null;p.bota=0}};
 const pasoGato=dt=>{const g=gato;let v=g.vista??0;
  if(g.ruta.length){const[x,z]=g.ruta[0],dx=x-g.x,dz=z-g.z,d=Math.hypot(dx,dz),p=(g.prisa?5.2:2.1)*dt;if(d<=p){g.x=x;g.z=z;g.ruta.shift();if(!g.ruta.length){v=0;const f=g.luego;g.luego=null;f?.()}}else{g.x+=dx/d*p;g.z+=dz/d*p;const sx=dx-dz,sy=(dx+dz)*M.sf;v=Math.abs(sx)>Math.abs(sy)*.9?(sx>0?2:3):sy>0?0:1}const an=g.and;g.and+=dt*(g.prisa?13:7);if((an|0)!==(g.and|0)&&(g.and|0)%2)Sonido.paso((g.and|0)%4>1)}
  else{g.and=0;g.quieto+=dt;g.ocio-=dt;if(g.ocio<0&&!g.duerme){g.ocio=azar(8,16);if(g.quieto>38)g.duerme=1;else{const r=RINCON[Math.random()*RINCON.length|0];ve(...r,0);g.quieto=0;if(Math.random()<.3)g.luego=()=>J.dice()}}v=0}
@@ -129,7 +141,7 @@ function paso(dt){t+=dt;hilos.clear();
  if(!dedos.size&&(Math.abs(vel[0])+Math.abs(vel[1])>4)){cam.x-=vel[0]*dt/cam.z;cam.y-=vel[1]*dt/cam.z;const k=Math.exp(-dt*5);vel[0]*=k;vel[1]*=k;encuadra()}
  if(ir){const k=Math.min(1,dt*7);cam.x+=(ir[0]-cam.x)*k;cam.y+=(ir[1]-cam.y)*k;encuadra();if(Math.hypot(ir[0]-cam.x,ir[1]-cam.y)<2||(ir[2]-=dt)<0)ir=null}
  const q=suave.matches;
- for(const h of huertos){const d=J.S.huertos[h.i];if(d.c&&h.c0===d.c){const f=fase(d);if(f!==h.f){pintaHuerto(h.i,'crece');if(f===2)J.madura(h.i)}}
+ for(const h of huertos){const d=J.S.huertos[h.i]||VACIO;if(d.c&&h.c0===d.c){const f=fase(d);if(f!==h.f){pintaHuerto(h.i,'crece');if(f===2)J.madura(h.i)}}
   for(const p of h.pl){p.sale+=dt;const e=p.sale<0?0:p.sale<.32&&!q?1+Math.sin(p.sale/.32*3.14)*.25-(1-p.sale/.32)*.6:1,m=h.f===2&&!q?Math.sin(t*2.6+p.f)*.045:0;p.s.scale.set(ESC*(2-e||1)*(e?1:0),ESC*e);p.s.rotation=m;p.som.alpha=e?1:0}
   if(h.f===2&&h.pl.length&&!q&&Math.random()<dt*1.6){const p=h.pl[Math.random()*h.pl.length|0],s=pon(PIXI.Texture.WHITE,p.X+azar(-10,10),p.Y-azar(8,34),3,3,polvo,{c:1});s.tint=0xfff6c0;parti.push({s,x:s.x,y:s.y,vx:0,vy:-14,g:0,t:0,d:.6})}}
  vuelos=vuelos.filter(v=>vuela(v,dt));
@@ -139,17 +151,19 @@ function paso(dt){t+=dt;hilos.clear();
   else{const a=lim(luz-1);b.s.visible=a>0;b.s.position.set(b.x+Math.sin(t*b.v+b.f)*22,b.y+Math.cos(t*b.v*.8+b.f)*12);b.s.alpha=a*Math.max(0,Math.sin(t*1.6+b.f*2))}}
  if(!q&&Math.random()<dt*1.5){const s=pon(mancha('240,232,255'),M.humo[0],M.humo[1],16,16,polvo,{c:1,a:.4});s.tint=tinte(...M.humo);parti.push({s,x:s.x,y:s.y,vx:azar(4,10),vy:-18,g:0,t:0,d:2.6,crece:1,a:.4})}
  parti=parti.filter(p=>{p.t+=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.s.position.set(p.x,p.y);const k=p.t/p.d;p.s.alpha=(p.a||1)*(k<.6||p.crece?1-(p.crece?k:0):1-(k-.6)/.4);if(p.crece)p.s.width=p.s.height=16+k*22;if(p.suelo&&p.y>p.suelo){p.y=p.suelo;p.vy*=-.45;p.vx*=.7}if(k<1)return true;p.s.destroy();return false});
- for(const p of piezas)if(p.bota<.7){p.bota+=dt;const k=p.bota,a=Math.sin(k*22)*Math.exp(-k*6)*(q?0:.1);p.c.scale.set(1+a,1-a);if(p.bota>=.7)p.c.scale.set(1)}
+ for(const p of[...planos,...piezas])if(p.bota<.7){p.bota+=dt;const k=p.bota,a=Math.sin(k*22)*Math.exp(-k*6)*(q?0:.1);p.c.scale.set(1+a,1-a);if(p.bota>=.7)p.c.scale.set(1)}
+ pasoFurgo(dt);for(const n in avisos){const a=avisos[n];a.y=a.y0-Math.abs(Math.sin(t*3))*5;a.visible=!(n==='furgo'&&viaje)}
+ if(visita){const v=visita;v.salto+=dt;v.feliz-=dt;v.s.texture=v.T[v.feliz>0?3:Math.sin(t*.9)>.985?2:Math.sin(t*2.2+1)>0?0:1];v.s.y=4-(v.salto<.4?Math.sin(v.salto/.4*3.14)*16:0);v.s.tint=tinte(v.X,v.Y)}
  pasoGato(dt);const[gx,gy]=aPant(gato.c.x,gato.c.y-84);J.globo(gx,gy);if(pato){pato.position.set(M.estanque[0]+Math.sin(t*.5)*30,M.estanque[1]+Math.sin(t*2)*1.5);pato.scale.x=Math.cos(t*.5)>0?ESC:-ESC;pato.tint=tinte(pato.x,pato.y)}}
 let ir=null,pato=null,agua,apaga=0,fr=0;
 
 /* ---- el dedo: sobre algo maduro cosecha; en cualquier otro sitio, mueve el mapa ---- */
 const dedos=new Map();let modo='',ult=[0,0],ini=[0,0],hora=0,pin=0,movido=0;
-const barre=(x0,y0,x1,y1)=>{const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/8));for(let i=1;i<=n;i++){const[X,Y]=aMapa(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n);let p;while(p=planta(X,Y,21)){recoge(p);acude(p.h.i)}}};
+const barre=(x0,y0,x1,y1)=>{const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/8));for(let i=1;i<=n;i++){const[X,Y]=aMapa(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n);let p;while((p=planta(X,Y,21))&&recoge(p))acude(p.h.i)}};
 const toques=el=>{const xy=e=>{const r=el.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};el.style.touchAction='none';
  el.addEventListener('pointerdown',e=>{const p=xy(e);try{el.setPointerCapture(e.pointerId)}catch{}dedos.set(e.pointerId,p);ir=null;vel=[0,0];J.toca?.();
   if(dedos.size===2){if(modo!=='cosecha'){modo='pinza';const[a,b]=[...dedos.values()];pin=Math.hypot(a[0]-b[0],a[1]-b[1])/cam.z}return}if(dedos.size>2)return;
-  ini=ult=p;hora=performance.now();movido=0;const[X,Y]=aMapa(...p);if(planta(X,Y,27)){modo='cosecha';racha=0;const s=planta(X,Y,27);recoge(s);acude(s.h.i)}else modo='mapa'});
+  ini=ult=p;hora=performance.now();movido=0;const[X,Y]=aMapa(...p);if(planta(X,Y,27)){modo='cosecha';racha=0;const s=planta(X,Y,27);if(recoge(s))acude(s.h.i)}else modo='mapa'});
  el.addEventListener('pointermove',e=>{if(!dedos.has(e.pointerId))return;const p=xy(e),a=dedos.get(e.pointerId);dedos.set(e.pointerId,p);
   if(modo==='pinza'&&dedos.size>=2){const[u,v]=[...dedos.values()],mx=(u[0]+v[0])/2,my=(u[1]+v[1])/2,[X,Y]=aMapa(mx,my);cam.z=lim(Math.hypot(u[0]-v[0],u[1]-v[1])/pin,minZ(),2.2);cam.x=X-(mx-app.screen.width/2)/cam.z;cam.y=Y-(my-app.screen.height/2)/cam.z;encuadra();return}
   if(modo==='cosecha'){barre(...a,...p);return}
@@ -160,12 +174,13 @@ const toques=el=>{const xy=e=>{const r=el.getBoundingClientRect();return[e.clien
 const bota=n=>{const p=piezas.find(q=>q.n===n);p.bota=0;return p};
 const toca=(x,y)=>{const[X,Y]=aMapa(x,y);
  if(Math.abs(X-gato.c.x)<30&&Y<gato.c.y+6&&Y>gato.c.y-76){gato.feliz=1.6;gato.salto=0;gato.duerme=0;gato.quieto=0;for(let i=0;i<3;i++)corazon(gato.c.x,gato.c.y-70-i*5);return J.mima()}
- const i=enHuerto(X,Y,.05);if(i>=0&&!tapado(X,Y,huertos[i]))return J.huerto(i);
+ if(visita&&Math.abs(X-visita.X)<32&&Y<visita.Y+8&&Y>visita.Y-90){visita.salto=0;return J.cosa('visita')}
+ const i=enHuerto(X,Y,.05);if(i>=0&&!tapado(X,Y,huertos[i]))return i<J.S.huertos.length?J.huerto(i):J.solar(i);
  if(((X-M.estanque[0])/60)**2+((Y-M.estanque[1])/42)**2<1){for(let k=0;k<10;k++)chispas(X,Y,[0xb8f4fa,0xffffff],1);return J.cosa('estanque')}
- for(const p of[...orden].reverse())if(p.n&&dentro(p,X,Y)){const n=p.n.replace(/\d$/,'');if(n==='guir')continue;bota(p.n);if(n==='arbol')hojas(p);if(n==='farol')apaga=.5;return J.cosa(n,p.n)}
+ for(const p of[...orden].reverse())if(p.n&&p.c.visible&&dentro(p,X,Y)){const n=p.n.replace(/\d$/,'');if(n==='guir'||n==='furgo'&&viaje)continue;bota(p.n);if(n==='arbol')hojas(p);if(n==='farol')apaga=.5;return J.cosa(n,p.n)}
  const[wx,wz]=inv(X,Y);chispas(X,Y,[0x8fd86a,0x54b45a],4);ve(wx,wz,0)};
 const dentro=(p,X,Y)=>{const f=['farol','venta'].includes(p.n.replace(/\d$/,''))?6:-6;return X>p.x-f&&X<p.x+p.w+f&&Y>p.y-f&&Y<p.y+p.h+f};
-const tapado=(X,Y,h)=>orden.slice(orden.indexOf(h)+1).some(p=>p.n&&!/guir|farol/.test(p.n)&&dentro(p,X,Y));
+const tapado=(X,Y,h)=>orden.slice(orden.indexOf(h)+1).some(p=>p.n&&p.c.visible&&!/guir|farol|venta/.test(p.n)&&dentro(p,X,Y));
 const hojas=p=>{const X=p.x+p.w/2,Y=p.y+p.h*.35;for(let i=0;i<9;i++){const s=pon(PIXI.Texture.WHITE,0,0,4,3,polvo,{c:1});s.tint=[0x54b45a,0x7cc860,0x24784e][i%3];parti.push({s,x:X+azar(-28,28),y:Y+azar(-16,16),vx:azar(-14,14),vy:azar(6,22),g:30,t:0,d:azar(.8,1.4)})}
  if(p.n!=='arbol1'&&++fr%3===0){const s=new PIXI.Graphics().circle(0,0,5).fill(0xff8a3a).stroke({width:1.5,color:0x0b0722});s.position.set(X,Y);polvo.addChild(s);parti.push({s,x:X+azar(-16,16),y:Y,vx:azar(-26,26),vy:0,g:420,t:0,d:2.2,suelo:p.y+p.h-3})}};
 
@@ -177,8 +192,13 @@ return{montar,pr,pintaHuerto,acude,corazon,horaLuz,sol,
  mira(i){const h=huertos[i];ir=[h.X,h.Y+bajo/2/cam.z,1.2]},
  // Alto que tapan los mandos de abajo: deja arrastrar un poco más el mapa
  margen(v){bajo=v;if(app)encuadra()},
+ visita:ponVisita,avisa,contenta(){if(visita){visita.feliz=3;visita.salto=0;for(let i=0;i<5;i++)corazon(visita.X,visita.Y-70-i*6)}},
+ reparte(){const p=piezas.find(q=>q.n==='furgo');if(!viaje){viaje={p,t:0};return true}},
+ // Un huerto recién comprado: tierra nueva y polvo
+ estrena(i){solares();rejilla=null;const h=huertos[i];ir=[h.X,h.Y+bajo/2/cam.z,1.2];planos.find(p=>p.n==='tierra'+(i-3)).bota=0;for(let k=0;k<4;k++)chispas(h.X+azar(-40,40),h.Y+azar(-16,16),[0x80483c,0x9a6048,0xffd23f],8)},
+ lleva(n){const[x,z]=SOBRE[n],[X,Y]=pr(x,z);ir=[X,Y-20+bajo/2/cam.z,1.2]},
  salePato(){if(pato)return;pato=pon(nitida(PATO),0,0,0,0,agua,{ax:.5,ay:.8});pato.scale.set(ESC)},
- enPantalla:(x,z,y)=>aPant(...pr(x,z,y)),relee(){pintaHuertos();pideLuz=0},
+ enPantalla:(x,z,y)=>aPant(...pr(x,z,y)),relee(){solares();pintaHuertos();pideLuz=0},
  get gato(){return gato},get luz(){return luz},get cam(){return cam},get vuelos(){return vuelos.length},get plantas(){return huertos.flatMap(h=>h.f===2?h.pl.map(p=>[h.i,...aPant(p.X,p.Y-18)]):[])},
  // Para capturas: el tiempo avanza a mano
  _avanza(s,dt=1/60){mano=true;for(let k=0;k<s;k+=dt)paso(dt);app.render()},_suelta(){mano=false}}
