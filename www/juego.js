@@ -3,16 +3,16 @@ window.Campo=(()=>{
 const $=i=>document.getElementById(i),D=$('dlg'),C=Cultivos,CL='campomiau1',raiz=document.documentElement;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),mil=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.'),al=a=>a[Math.random()*a.length|0];
 /* ---- partida guardada ---- */
-const nueva=()=>({v:1,gato:{de:'mio',nombre:'',pelo:'#58b888',marca:'calcetines',ojos:'#ffd23f',lleva:{cab:'cordobes',cue:'panuelo'}},tiene:[],huertos:[{c:'ovillo',t:Date.now()-36e5,q:0},{c:'',t:0,q:0},{c:'',t:0,q:0}],cesta:{},total:0,big:0,alm:0,sems:{},rec:{},n:{},mis:{},tab:[],vis:{},q:{niv:0,t:0,cura:[]},g:{niv:0,t:0},alb:{},hall:{},pozo:{},siesta:null,visto:0,pasos:{},aj:{musica:true,sonido:true,vibra:true}});
+const nueva=()=>({v:1,gato:{de:'mio',nombre:'',pelo:'#58b888',marca:'calcetines',ojos:'#ffd23f',lleva:{cab:'cordobes',cue:'panuelo'}},tiene:[],huertos:[{c:'ovillo',t:Date.now()-36e5,q:0},{c:'',t:0,q:0},{c:'',t:0,q:0}],cesta:{},total:0,big:0,alm:0,sems:{},rec:{},n:{},mis:{},tab:[],vis:{},q:{niv:0,t:0,cura:[]},g:{niv:0,t:0},alb:{},hall:{},pozo:{},siesta:null,tem:{},visto:0,pasos:{},aj:{musica:true,sonido:true,vibra:true}});
 // Lo que falte o venga mal se repone; lo que no se conoce se conserva
 const lee=()=>{const b=nueva();let t;try{t=localStorage.getItem(CL);if(!t)return b;const s=JSON.parse(t);if(!s||typeof s!=='object')throw 0;
-  const r={...b,...s,aj:{...b.aj,...s.aj},pasos:{...s.pasos},cesta:{...s.cesta},sems:{...s.sems},n:{...s.n},mis:{...s.mis},vis:{...s.vis},q:{...b.q,...s.q},g:{...b.g,...s.g},alb:{...s.alb},hall:{...s.hall},pozo:{...s.pozo},siesta:s.siesta?.t?s.siesta:null,tab:Array.isArray(s.tab)?s.tab:[],gato:s.gato?.de?s.gato:b.gato};
+  const r={...b,...s,aj:{...b.aj,...s.aj},pasos:{...s.pasos},cesta:{...s.cesta},sems:{...s.sems},n:{...s.n},mis:{...s.mis},vis:{...s.vis},q:{...b.q,...s.q},g:{...b.g,...s.g},alb:{...s.alb},hall:{...s.hall},pozo:{...s.pozo},siesta:s.siesta?.t?s.siesta:null,tem:{...s.tem},tab:Array.isArray(s.tab)?s.tab:[],gato:s.gato?.de?s.gato:b.gato};
   r.huertos=(Array.isArray(s.huertos)&&s.huertos.length>=3?s.huertos:b.huertos).map(h=>C.CULTIVO[h?.c]?{...h,t:Math.min(+h.t||0,Date.now()),q:+h.q||0,x:C.CRUCE[h.x?.k]?h.x:undefined}:{c:'',t:0,q:0});r.total=+s.total||0;r.big=Math.max(0,+s.big||0);r.alm=+s.alm||0;
   // Partidas de la 0.1.1: las semillas ya descubiertas se conservan y lo recogido cuenta
   if(!s.sems)for(const c of C.ORDEN)if(C.CULTIVO[c].pide&&r.total>=C.CULTIVO[c].pide)r.sems[c]=1;r.rec=s.rec?{...s.rec}:{...r.cesta};return r}
  catch{try{localStorage.setItem(CL+'-rota',t)}catch{}return b}};
 const S=lee();const guarda=()=>{try{localStorage.setItem(CL,JSON.stringify(S))}catch{}};
-const tiene=c=>C.CRUCE[c]?false:C.PRODUCTO[c]?S[C.PRODUCTO[c].de].niv>0:!C.CULTIVO[c].pide||!!S.sems[c],hay=()=>Object.values(S.cesta).reduce((a,b)=>a+b,0),cabe=(n=S.alm)=>80+60*n+20*n*n;
+const tiene=c=>C.CRUCE[c]?false:C.PRODUCTO[c]?S[C.PRODUCTO[c].de].niv>0:C.CULTIVO[c].tem?C.CULTIVO[c].tem===C.temporada().k&&!!S.tem.id:!C.CULTIVO[c].pide||!!S.sems[c],hay=()=>Object.values(S.cesta).reduce((a,b)=>a+b,0),cabe=(n=S.alm)=>80+60*n+20*n*n;
 const copia=(o,c)=>{c.width=o.width;c.height=o.height;c.getContext('2d').drawImage(o,0,0)};
 const dib=(c,en)=>copia(C.DIB[c].fruto,en);
 
@@ -28,7 +28,7 @@ let bigV=S.big,bigT=0;const saldo=()=>{clearInterval(bigT);const pinta=()=>docum
 const cobra=n=>{S.big+=n;S.n.ganado=(S.n.ganado||0)+n;saldo();const b=$('hBig');b.classList.remove('bum');void b.offsetWidth;b.classList.add('bum')},paga=n=>{if(S.big<n)return false;S.big-=n;saldo();return true};
 /* ---- semillas ---- */
 let sel='ovillo',elige=-1;
-const sacos=()=>{$('sacos').replaceChildren(...C.ORDEN.map(c=>{const b=document.createElement('button'),k=C.CULTIVO[c],si=tiene(c);b.className='saco'+(si?'':' no')+(c===sel&&si?' sel':'')+(si&&k.pide&&!S.pasos['vio-'+c]?' nuevo':'');b.dataset.c=c;b.setAttribute('aria-label',si?`${k.n}, ${C.falta(k.min*6e4)}`:'Semilla por descubrir');
+const sacos=()=>{$('sacos').replaceChildren(...C.ORDEN.filter(c=>!C.CULTIVO[c].tem||tiene(c)).map(c=>{const b=document.createElement('button'),k=C.CULTIVO[c],si=tiene(c);b.className='saco'+(si?'':' no')+(c===sel&&si?' sel':'')+(si&&k.pide&&!S.pasos['vio-'+c]?' nuevo':'');b.dataset.c=c;b.setAttribute('aria-label',si?`${k.n}, ${C.falta(k.min*6e4)}`:'Semilla por descubrir');
  const q=document.createElement('canvas');dib(c,q);const s=document.createElement('small');s.textContent=si?C.falta(k.min*6e4):'¿?';b.append(q,s);arrastra(b,c,si);return b}))};
 const vacios=()=>S.huertos.findIndex((h,i)=>!h.c);
 let bandeja=null;
@@ -48,11 +48,11 @@ const arrastra=(b,c,si)=>{let x0,y0,m=null,ult=null;const suelta=()=>{m?.remove(
 /* ---- lo que dice el gato ---- */
 let hasta=0;const G=$('globo');
 const dice=(t,s=0)=>{if(!t)return;G.textContent=t;G.classList.remove('v');void G.offsetWidth;G.classList.add('v');hasta=performance.now()+(s||1400+t.length*55)};
-const SUELTO=()=>{const n=Granja.luz>1.4;return[...(n?['De noche se oye el casino. O es el pozo.','Alguien ha encendido los farolillos. No he sido yo.','Los grillos cobran por horas.']:['En la foto había un tractor.','Qué bien huele el campo. Demasiado.','En la foto no salía ese señor del traje.','He venido a descansar y mira.']),'Yo superviso.','Esto con una siesta se arregla.']};
+const SUELTO=()=>{const n=Granja.luz>1.4;return[...(n?['De noche se oye el casino. O es el pozo.','Alguien ha encendido los farolillos. No he sido yo.','Los grillos cobran por horas.']:['En la foto había un tractor.','Qué bien huele el campo. Demasiado.','En la foto no salía ese señor del traje.','He venido a descansar y mira.']),'Yo superviso.','Esto con una siesta se arregla.',...Vecinos.TEMP[Granja.TEM].suelto,...Vecinos.TEMP[Granja.TEM].suelto]};
 const COSA={casa:['No abre nadie. Claro, vives tú.','Has llamado a tu propia puerta.','El tejado tiene goteras. Están incluidas.','La llave está debajo del felpudo. No hay felpudo.'],
  
  verja:['Por aquí viene la gente. Cuando viene.','La cerradura es de adorno. Como yo.'],valla:['La valla está para sentarse encima.','Separa la hierba de la hierba.'],
- estanque:['Hay algo ahí abajo. Hace como que no.','El agua moja. Mal asunto.','Se ve tu cara. Guapísima.'],arbol:['Naranjas. Los gatos no comen naranjas.','Si cae una, yo no he sido.','A este ya te has subido. Bajar es otra cosa.'],farol:['Ha parpadeado. O has sido tú.','Quien toca la bombilla, la cambia.'],
+ get estanque(){return Granja.TEM==='invierno'?['Está helado. Yo no lo compruebo.','Hay algo debajo. Lleva gorro.','Se ve tu cara. Guapísima y fría.']:['Hay algo ahí abajo. Hace como que no.','El agua moja. Mal asunto.','Se ve tu cara. Guapísima.']},get arbol(){return Vecinos.TEMP[Granja.TEM].arbol},farol:['Ha parpadeado. O has sido tú.','Quien toca la bombilla, la cambia.'],
 solarq:[''],solarg:['']};
 const SUENA={casa:'puerta',estanque:'agua',arbol:'hojas',farol:'toc',verja:'puerta',valla:'toc',solarq:'toc',solarg:'toc'},va={};
 const listo=[];
@@ -102,19 +102,19 @@ let bucle=0,reloj=0;
 const entrada=()=>{raiz.dataset.v='entrada';delete raiz.dataset.cruza;$('juego').inert=true;$('entrada').inert=false;Granja.para();clearInterval(reloj);bucle||=setInterval(pintaE,180);fachada(juego.fuerzaLuz??Granja.horaLuz())};
 const entra=()=>{Sonido.entrar();Sonido.campo();raiz.dataset.cruza=1;setTimeout(()=>{raiz.dataset.v='granja';$('juego').inert=false;$('entrada').inert=true;clearInterval(bucle);bucle=0;Granja.relee();Granja.empieza();sacos();marcas();saldo();Negocio.entra();Rarezas.entra();bandeja=null;mandos();clearInterval(reloj);reloj=setInterval(()=>{pista();Negocio.tic();Rarezas.tic()},1e3);
   setTimeout(()=>{const n=S.huertos.filter(h=>C.maduro(h)).length;if(S.siesta)Rarezas.tic();else if(!S.pasos.llego){S.pasos.llego=1;guarda();dice('Esta no es la granja de la foto.',3600)}else if(n)dice(al(['Ha crecido todo sin ti. Como siempre.','Ya era hora. Esto está listo.','He estado vigilando. Con los ojos cerrados.']));else dice(al(['Has vuelto.','Todo en orden. Casi.','Hola. ¿Traes algo?']))},700)},420)};
-$('eIn').onclick=()=>S.pasos.llego||S.pasos.gato?entra():Gato.comienzo(entra);$('eGato').onclick=()=>{feliz=8;pintaE();Sonido.miau();const g=$('eGato');g.classList.remove('salta');void g.offsetWidth;g.classList.add('salta')};
+$('eIn').onclick=()=>C.temporada().k!==TEM?location.reload():S.pasos.llego||S.pasos.gato?entra():Gato.comienzo(entra);$('eGato').onclick=()=>{feliz=8;pintaE();Sonido.miau();const g=$('eGato');g.classList.remove('salta');void g.offsetWidth;g.classList.add('salta')};
 $('eSnd').onclick=()=>{const v=!(S.aj.sonido||S.aj.musica);S.aj.sonido=S.aj.musica=v;guarda();aplica();Sonido.toque()};
 $('hAj').onclick=()=>{Sonido.toque();ajustes()};
 Sonido.vibra=p=>{if(S.aj.vibra)try{navigator.vibrate?.(p)}catch{}};
 addEventListener('resize',colocaE);
-document.addEventListener('visibilitychange',()=>{const o=document.hidden;Sonido.pausa(o);guarda();Gato.programa(o);if(raiz.dataset.v==='granja'){if(o)Granja.para();else{Granja.relee();Granja.empieza();mandos();Negocio.entra();Rarezas.entra()}}});
+document.addEventListener('visibilitychange',()=>{const o=document.hidden;Sonido.pausa(o);guarda();Gato.programa(o);if(!o&&C.temporada().k!==TEM)return location.reload();if(raiz.dataset.v==='granja'){if(o)Granja.para();else{Granja.relee();Granja.empieza();mandos();Negocio.entra();Rarezas.entra()}}});
 
 const API={S,pintaE,pista,mil,al,dib,copia,boton,dice,hay,cabe,tiene,cobra,paga,saldo,marcas,sacos,mandos,regala(c){S.sems[c]=1;listo.push(c);guarda();if(!D.open)setTimeout(regalo,300)},guarda,esc,ventana,cierra,juego,get job(){return job},version:'',
  // Botón Atrás: cierra la ventana, luego vuelve a la entrada y luego sale
  atras(){if(D.open){cierra();return true}if(raiz.dataset.v==='granja'){entrada();return true}return false},
  // Para pruebas: adelanta el reloj de los cultivos
  _pasa(ms){for(const h of S.huertos)if(h.c)h.t-=ms;guarda()}};
-const u=new URLSearchParams(location.search).get('luz');if(u!==null)juego.fuerzaLuz=+u;
-raiz.dataset.v='entrada';document.querySelectorAll('#verja i').forEach(e=>e.style.backgroundImage=`url(img/entrada-${e.dataset.l}.webp)`);boton($('hAj'),DAJ);copia(DCES,$('hCes').querySelector('canvas'));aplica();colocaE();pintaE();entrada();marcas();
+const TEM=C.temporada().k;const u=new URLSearchParams(location.search).get('luz');if(u!==null)juego.fuerzaLuz=+u;
+raiz.dataset.v='entrada';document.querySelectorAll('#verja i').forEach(e=>e.style.backgroundImage=`url(img/entrada-${TEM}-${e.dataset.l}.webp)`);raiz.style.setProperty('--dia',`url(img/entrada-${TEM}-dia.webp)`);raiz.style.setProperty('--tarde',`url(img/entrada-${TEM}-tarde.webp)`);raiz.style.setProperty('--noche',`url(img/entrada-${TEM}-noche.webp)`);boton($('hAj'),DAJ);copia(DCES,$('hCes').querySelector('canvas'));aplica();colocaE();pintaE();entrada();marcas();
 API.lista=Promise.all([document.fonts.load('28px "Jersey 10"'),document.fonts.load('500 16px Figtree')]).then(()=>Granja.montar($('lienzo'),juego)).then(()=>{if(S.pasos.pato)Granja.salePato();$('eIn').disabled=false;sacos()}).catch(e=>{console.error(e);ventana('<h2 id="dt">La granja no abre</h2><p>Tu móvil no ha podido preparar los dibujos. Cierra la app y vuelve a abrirla. Tu partida está intacta.</p>')});
 return API})();

@@ -62,16 +62,22 @@ const visita=()=>{const v=S.vis,q=QUIEN[v.q],a=V.ACERTIJO[v.a],l=C.BIENES.filter
   const p=premio(c);S.cesta[c]--;v.hecho=1;cuenta('visita');S.n['con_'+v.q]=(S.n['con_'+v.q]||0)+1;A.cobra(p);A.guarda();ofrece='';Sonido.miau(1);Sonido.cobra(p,.3);A.marcas();const j=A.job;$('vDice').textContent=al(q.gracias);Gatos.foto(q.g,'f',0,'feliz',0,$('vGato'));$('vGato').classList.add('salta');const b=$('da');D.querySelectorAll('.ofrece,h3').forEach(e=>e.remove());b.textContent=`Cobrar ${bg(p)}`;b.onclick=()=>{Sonido.cerrar();A.cierra()};
   Granja.contenta();setTimeout(ponla,9e3)}};
 
+/* ---- la temporada: un cultivo propio y una meta por semana ---- */
+const META=45,PREMIO=500;
+const metaT=()=>{const e=C.temporada();if(S.tem.id!==e.id||S.tem.hecho)return null;const q=C.CULTIVO[e.c];return{id:'tem',t:`Recoge ${META} ${q.n.toLowerCase()}`,de:META,n:S=>(S.rec[e.c]||0)-(S.tem.base||0),big:PREMIO,tem:e}};
+const quedan=e=>{const h=Math.ceil((e.fin-Date.now())/36e5),d=Math.floor(h/24);return h<=1?'Acaba en menos de una hora':d<1?`Acaba en ${h} horas`:d===1?'Queda un día':`Quedan ${d} días`};
+const cambiaT=()=>{const e=C.temporada();if(e.k!==Granja.TEM||S.tem.id===e.id||!(S.n.envia>0)||D.open||document.documentElement.dataset.v!=='granja'||Rarezas.eligiendo)return;S.tem={id:e.id,base:S.rec[e.c]||0,hecho:0};delete S.pasos['vio-'+e.c];A.guarda();const q=C.CULTIVO[e.c];Sonido.logro();
+ ventana(`<h2 id="dt">Ha llegado ${e.la}</h2><div class="tempo"><canvas id="tz"></canvas></div><p>${V.TEMP[e.k].t}</p><h3>${q.n}</h3><p>${q.d} Solo se puede sembrar esta semana.</p><p>Si recoges ${META} antes del lunes, te dan ${bg(PREMIO)}.</p><button class="px oro mid" data-x>A sembrar</button>`);copia(C.DIB[e.c].maduro,$('tz'));A.sacos();A.marcas()};
 /* ---- misiones ---- */
 const vivas=()=>V.MISION.filter(m=>!S.mis[m.id]).slice(0,3),hecha=m=>m.n(S)>=m.de;
 const da=m=>m.sem?'una semilla nueva':bg(m.big);
-const cobraM=m=>{if(S.mis[m.id]||!hecha(m))return;S.mis[m.id]=1;Sonido.logro();if(m.sem){A.cierra();A.regala(m.sem);A.sacos()}else A.cobra(m.big);A.guarda();A.marcas()};
-const misiones=()=>{const l=vivas(),n=V.MISION.filter(m=>S.mis[m.id]).length;abre('misiones',`<h2 id="dt">Misiones</h2>${SALDO}${l.length?`<ul class="cesta mis">${l.map(m=>{const v=Math.min(m.n(S),m.de);return`<li><div><b>${m.t}</b><p>Premio: ${da(m)}</p><span class="bar"><i style="width:${v/m.de*100}%"></i></span></div><strong>${mil(v)}/${mil(m.de)}</strong>${hecha(m)?`<button class="px verde" data-m="${m.id}">Cobrar</button>`:''}</li>`}).join('')}</ul>`:'<p>No queda ninguna. Puedes tumbarte con la conciencia tranquila.</p>'}<p class="pie">${n} de ${V.MISION.length} cumplidas</p>`);
- D.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=V.MISION.find(m=>m.id===b.dataset.m);cobraM(m);if(!m.sem)misiones()})};
+const cobraM=m=>{if(S.mis[m.id]||!hecha(m))return;if(m.tem){if(S.tem.hecho)return;S.tem.hecho=1}else S.mis[m.id]=1;Sonido.logro();if(m.sem){A.cierra();A.regala(m.sem);A.sacos()}else A.cobra(m.big);A.guarda();A.marcas()};
+const misiones=()=>{const mt=metaT(),l=[...(mt?[mt]:[]),...vivas()],n=V.MISION.filter(m=>S.mis[m.id]).length;abre('misiones',`<h2 id="dt">Misiones</h2>${SALDO}${l.length?`<ul class="cesta mis">${l.map(m=>{const v=Math.min(m.n(S),m.de);return`<li${m.tem?' class="tem"':''}><div><b>${m.t}</b><p>${m.tem?`${m.tem.n}. ${quedan(m.tem)}. `:''}Premio: ${da(m)}</p><span class="bar"><i style="width:${v/m.de*100}%"></i></span></div><strong>${mil(v)}/${mil(m.de)}</strong>${hecha(m)?`<button class="px verde" data-m="${m.id}">Cobrar</button>`:''}</li>`}).join('')}</ul>`:'<p>No queda ninguna. Puedes tumbarte con la conciencia tranquila.</p>'}<p class="pie">${n} de ${V.MISION.length} cumplidas</p>`);
+ D.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m==='tem'?mt:V.MISION.find(m=>m.id===b.dataset.m);cobraM(m);if(!m.sem)misiones()})};
 let antes='';
-const marca=()=>{const l=vivas(),m=l.find(hecha)||l[0],b=$('hMis');b.hidden=!m;if(m){const ok=hecha(m),v=Math.min(m.n(S),m.de);b.classList.toggle('lista',ok);b.querySelector('span').textContent=ok?`¡Hecho! Cobra ${m.sem?'tu semilla':bg(m.big)}`:m.t;b.querySelector('em').textContent=ok?'':`${mil(v)}/${mil(m.de)}`;b.querySelector('b').style.width=(ok?100:v/m.de*100)+'%';if(ok&&antes!==m.id&&document.documentElement.dataset.v==='granja')Sonido.aviso();antes=ok?m.id:''}
+const marca=()=>{const mt=metaT(),l=[...vivas(),...(mt?[mt]:[])],m=l.find(hecha)||l[0],b=$('hMis');b.hidden=!m;if(m){const ok=hecha(m),v=Math.min(m.n(S),m.de);b.classList.toggle('lista',ok);b.querySelector('span').textContent=ok?`¡Hecho! Cobra ${m.sem?'tu semilla':bg(m.big)}`:m.t;b.querySelector('em').textContent=ok?'':`${mil(v)}/${mil(m.de)}`;b.querySelector('b').style.width=(ok?100:v/m.de*100)+'%';if(ok&&antes!==m.id&&document.documentElement.dataset.v==='granja')Sonido.aviso();antes=ok?m.id:''}
  const k=S.tab.filter(listo).length;$('lTab').classList.toggle('punto',k>0);Granja.avisa('tablon',k>0);Granja.avisa('verja',!!espera());Corral.marca();Rarezas.marca()};
-$('hMis').onclick=()=>{const m=vivas().find(hecha);if(m)return cobraM(m);Sonido.toque();misiones()};
+$('hMis').onclick=()=>{const mt=metaT(),m=[...vivas(),...(mt?[mt]:[])].find(hecha);if(m)return cobraM(m);Sonido.toque();misiones()};
 $('hBig').onclick=$('hCes').onclick=()=>{Sonido.toque();vender()};$('lTab').onclick=()=>{Sonido.papel();tablon(1)};$('lVis').onclick=()=>{Granja.lleva('verja');Sonido.miau(1);visita()};
 A.boton($('lTab'),Gatos.sobre(Gatos.lienzo(16,15),()=>{R(1,1,14,11,'#c08a4c');R(1,1,14,2,'#e04858');R(3,4,4,6,'#fff');R(8,4,5,5,'#ffe98a');R(2,12,2,3,'#c08a4c');R(12,12,2,3,'#c08a4c')}));
 
@@ -79,7 +85,7 @@ return{marca,abreV:abre,pintaD,cuenta,tengo,bg,SALDO,hoy,cara,solar,vender,tablo
  // Lo que se abre al tocarlo en la granja
  abre(n){if(Corral.abre(n))return true;if(n==='tablon'){Sonido.papel();tablon(1);return true}if(n==='furgo'){Sonido.claxon();vender();return true}if(n==='venta'){Sonido.toc();solar();return true}if((n==='visita'||n==='verja')&&espera()){Sonido.miau(1);visita();return true}if(n==='visita'){Sonido.miau(1);Granja.contenta();return true}return false},
  entra(){Corral.entra();repone();llega();ponla();marca()},
- tic(){Corral.tic();const r=repone();llega();if(S.vis.dia&&S.vis.dia!==hoy()&&!$('lVis').hidden)ponla();if(vista==='tablon'&&D.open){if(r)tablon();else D.querySelectorAll('[data-esp]').forEach(e=>e.textContent=reloj(e.dataset.esp-Date.now()))}marca()},
+ tic(){Corral.tic();cambiaT();const r=repone();llega();if(S.vis.dia&&S.vis.dia!==hoy()&&!$('lVis').hidden)ponla();if(vista==='tablon'&&D.open){if(r)tablon();else D.querySelectorAll('[data-esp]').forEach(e=>e.textContent=reloj(e.dataset.esp-Date.now()))}marca()},
  // Al cerrar la ventana, la furgoneta sale con lo vendido
  cierra(){vista='';if(salen){salen=0;setTimeout(()=>{if(Granja.reparte())Sonido.motor()},250)}}}
 })();

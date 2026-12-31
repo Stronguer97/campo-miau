@@ -104,9 +104,12 @@ No se empieza una etapa sin cerrar la anterior. Las cuatro primeras forman la pr
 - **Comienzo y final:** se empieza con la foto del anuncio y se acaba con la de tu granja, cuando tienes los seis huertos, la quesería, el gallinero y los cuatro cruces. Se sigue jugando.
 - **Aviso diario:** en Ajustes, apagado de fábrica. Uno al día, a las siete de la tarde.
 
+## Etapa 5, de una en una
+
+- **Temporadas (hecha).** Una por semana, de lunes a domingo, igual para todos: invierno, primavera, verano y otoño. Cambia la granja entera, la entrada, el espantapájaros y lo que cae del cielo. Cada una trae un cultivo que solo se siembra esa semana (bufandas, hierba gatera, polos de atún y calabazas con cara) y una meta: recoger 45 antes del lunes da 500 bigotes. La primera se anuncia al enviar el primer encargo.
+
 ## Más adelante
 
-- Temporadas, una por semana real. Cambian la granja entera y lo que se siembra (de Gabriel).
 - Más animales y construcciones, y adornos colocados a tu gusto (de Gabriel).
 - Recetas con lo que se produce.
 - Cultivos de luna, que solo crecen de noche.

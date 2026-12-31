@@ -2,7 +2,7 @@
    Las piezas y el suelo son fotos hechas en arte/; aquí se ordenan, se iluminan y se mueven. Las reglas están en juego.js. */
 window.Granja=(()=>{
 const suave=matchMedia('(prefers-reduced-motion:reduce)'),azar=(a,b)=>a+Math.random()*(b-a),lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=k=>k*k*(3-2*k),s2=Math.SQRT1_2,ESC=1.5;
-const C=Cultivos,LUZ=['dia','tarde','noche'];
+const C=Cultivos,TEM=C.temporada().k,NIEVE=TEM==='invierno',LUZ=['dia','tarde','noche'];
 let app,M,J,t=0,luz=0,mundo,capa,brillos,polvo,aire,hilos,cam={x:380,y:500,z:1},vel=[0,0],suelos=[],piezas=[],planos=[],llano,visita=null,avisos={},viaje=null,animales=[],nidos={},huertos=[],focos=[],parti=[],vuelos=[],bichos=[],gato,viva=false,mano=false,bajo=0;
 const tex={};const nitida=c=>tex[c.id||(c.id='c'+Math.random())]??=(()=>{const q=PIXI.Texture.from(c,true);q.source.scaleMode='nearest';return q})();
 const mancha=(()=>{const h={};return k=>h[k]??=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,`rgba(${k},1)`);q.addColorStop(.25,`rgba(${k},.45)`);q.addColorStop(1,`rgba(${k},0)`);g.fillStyle=q;g.fillRect(0,0,64,64);return PIXI.Texture.from(c)})()})();
@@ -26,7 +26,7 @@ async function montar(sitio,juego){
  J=juego;M=await(await fetch('img/medidas.json')).json();
  app=new PIXI.Application();await app.init({preference:'webgl',backgroundColor:0x0a0820,resolution:Math.min(devicePixelRatio||1,2),autoDensity:true,antialias:false,resizeTo:sitio,autoStart:false});
  PIXI.Assets.setPreferences({preferWorkers:false});
- const I=Object.fromEntries(await Promise.all(LUZ.flatMap(l=>[`suelo-${l}`,`piezas-${l}`]).map(async n=>[n,await PIXI.Assets.load(`img/${n}.webp`)])));
+ const I=Object.fromEntries(await Promise.all(LUZ.flatMap(l=>[`suelo-${l}`,`piezas-${l}`]).map(async n=>[n,await PIXI.Assets.load(`img/${n.replace('-',`-${TEM}-`)}.webp`)])));
  for(const l of LUZ)I[`piezas-${l}`].source.scaleMode='linear';
  sitio.append(app.canvas);mundo=new PIXI.Container();app.stage.addChild(mundo);
  suelos.push(LUZ.map(l=>pon(I['suelo-'+l],0,0,M.w,M.h,mundo)));
@@ -37,8 +37,9 @@ async function montar(sitio,juego){
  M.huertos.forEach(([x,z],i)=>{const c=new PIXI.Container();capa.addChild(c);const[X,Y]=pr(x,z);huertos.push({i,x,z,X,Y,c,pl:[],b:[x-1.1,z-1.1,x+1.1,z+1.1]})});
  ordena();solares();obras();
  M.luces.forEach(([x,y,k])=>{const f=k==='farol',r=f?150:44,q=parseInt(k.slice(1),16),s=pon(mancha(f?'255,190,110':`${q>>16},${q>>8&255},${q&255}`),x,y,r,r,brillos,{c:1,add:1});focos.push({s,x,y,farol:f,f:azar(0,6)})});
- for(let i=0;i<5;i++)bichos.push({k:'agua',s:pon(PIXI.Texture.WHITE,M.estanque[0]+azar(-40,34),M.estanque[1]+azar(-20,18),azar(5,12),1.5,agua),f:azar(0,6)});
- if(!suave.matches){for(let i=0;i<3;i++)bichos.push({k:'mari',s:pon(nitida(MARI[0]),0,0,10,9,polvo,{c:1}),x:azar(200,560),y:azar(380,700),a:azar(0,6),f:azar(0,6),col:i});for(let i=0;i<20;i++)bichos.push({k:'luci',s:pon(mancha('220,255,130'),0,0,14,14,polvo,{c:1,add:1}),x:azar(20,740),y:azar(240,900),f:azar(0,6),v:azar(.3,.8)})}
+ if(!NIEVE)for(let i=0;i<5;i++)bichos.push({k:'agua',s:pon(PIXI.Texture.WHITE,M.estanque[0]+azar(-40,34),M.estanque[1]+azar(-20,18),azar(5,12),1.5,agua),f:azar(0,6)});
+ if(!suave.matches){for(let i=0;i<{verano:0,otono:16,primavera:14,invierno:46}[TEM];i++){const s=pon(PIXI.Texture.WHITE,0,0,...(NIEVE?[3,3]:TEM==='otono'?[6,4]:[4,3]),aire,{c:1});s.tint=(NIEVE?[0xffffff,0xf0f4ff]:TEM==='otono'?[0xe8602c,0xffb04a,0xc83c30]:[0xffc4dc,0xff9ac0])[i%2];cae.push({s,x:Math.random(),y:Math.random(),v:azar(.6,1.3),f:azar(0,6)})}
+  if(!NIEVE)for(let i=0;i<(TEM==='otono'?1:TEM==='verano'?5:3);i++)bichos.push({k:'mari',s:pon(nitida(MARI[0]),0,0,10,9,polvo,{c:1}),x:azar(200,560),y:azar(380,700),a:azar(0,6),f:azar(0,6),col:i});if(!NIEVE)for(let i=0;i<20;i++)bichos.push({k:'luci',s:pon(mancha('220,255,130'),0,0,14,14,polvo,{c:1,add:1}),x:azar(20,740),y:azar(240,900),f:azar(0,6),v:azar(.3,.8)})}
  gato=creaGato();
  app.renderer.on('resize',encuadra);encuadra();cam.z=lim(app.screen.width/425,minZ(),1.6);centra(pr(.3,-.5));app.ticker.add(q=>{if(!mano)paso(Math.min(q.deltaMS,50)/1000)});
  toques(app.canvas);pintaHuertos();luz=J.fuerzaLuz??horaLuz();ilumina();
@@ -81,7 +82,7 @@ const recoge=p=>{if(p.nido){const c=p.nido;if(J.lleno()||!J.nido(c))return false
  p.h.pl=p.h.pl.filter(o=>o!==p);p.s.destroy();p.som.destroy();
  const s=pon(nitida(C.DIB[c].fruto),p.X,p.Y-16,0,0,polvo,{c:1});s.scale.set(ESC);s.tint=p.h.tn;
  vuelos.push({s,c,x:p.X,y:p.Y-16,ox:p.X,oy:p.Y-4,k:Math.random()<.5?-1:1,t:0,n:racha});
- chispas(p.X,p.Y-14,{tomate:[0xe8305a,0x54b45a],ovillo:[0xff7aa8,0xffb0c8],sardina:[0xa8e0f4,0xffffff],cascabel:[0xffd23f,0xfff2a8],caja:[0xd49c5c,0xecc484]}[c]||[0xffd23f,0xffffff],suave.matches?3:7);
+ chispas(p.X,p.Y-14,{tomate:[0xe8305a,0x54b45a],ovillo:[0xff7aa8,0xffb0c8],sardina:[0xa8e0f4,0xffffff],cascabel:[0xffd23f,0xfff2a8],caja:[0xd49c5c,0xecc484],gatera:[0xb48cf0,0x7cdc70],polo:[0xa8e0f4,0xff8fb4],calabaza:[0xf08a2c,0xffc070],bufanda:[0xe8305a,0xffffff,0x2fb87a]}[c]||[0xffd23f,0xffffff],suave.matches?3:7);
  letrero('+'+racha,p.X,p.Y-46);gato.feliz=1.2;if(!p.h.pl.length)pintaHuerto(p.h.i);return true};
 // Primera parte del vuelo, en el campo; la segunda, a la cesta por encima de todo
 const D1=.42,D2=.42;
@@ -169,6 +170,8 @@ function paso(dt){t+=dt;hilos.clear();
   for(const p of h.pl){p.sale+=dt;const e=p.sale<0?0:p.sale<.32&&!q?1+Math.sin(p.sale/.32*3.14)*.25-(1-p.sale/.32)*.6:1,m=h.f===2&&!q?Math.sin(t*2.6+p.f)*.045:0;const z=p.giga?4.4:p.x?ESC*1.15:ESC;p.s.scale.set(z*(2-e||1)*(e?1:0),z*e);p.s.rotation=m;p.som.alpha=e?1:0}
   if(h.f===2&&h.pl.length&&!q&&Math.random()<dt*1.6){const p=h.pl[Math.random()*h.pl.length|0],s=pon(PIXI.Texture.WHITE,p.X+azar(-10,10),p.Y-azar(8,34),3,3,polvo,{c:1});s.tint=p.x?[0xff8fb4,0x4fe3ec,0xffd23f][Math.random()*3|0]:0xfff6c0;parti.push({s,x:s.x,y:s.y,vx:0,vy:-14,g:0,t:0,d:.6})}}
  vuelos=vuelos.filter(v=>vuela(v,dt));
+ // Nieve, pétalos u hojas que caen por delante, a lo ancho de la pantalla
+ {const w=app.screen.width,h=app.screen.height;for(const c of cae){c.y+=dt*c.v*(NIEVE?.055:.045);c.x+=dt*(Math.sin(t*c.v+c.f)*.035+.008);if(c.y>1.02){c.y=-.02;c.x=Math.random()}if(c.x>1.02)c.x=-.02;if(c.x<-.02)c.x=1.02;c.s.position.set(c.x*w,c.y*h);if(!NIEVE)c.s.rotation=Math.sin(t*2*c.v+c.f)*1.2;c.s.alpha=(NIEVE?.95:.9)-lim(luz-1)*.3}}
  const ng=lim(luz-.6,0,1.4)/1.4;for(const f of focos)f.s.alpha=ng*(f.farol?.55:.8)*(q?1:.9+.1*Math.sin(t*3+f.f)+(f.farol?0:.15*Math.sin(t*1.7+f.f*3)))*(apaga>0?Math.random()*.5:1);apaga=Math.max(0,apaga-dt);
  for(const b of bichos){if(b.k==='agua'){b.s.alpha=.35+.35*Math.sin(t*1.4+b.f)}
   else if(b.k==='mari'){const a=lim(1.2-luz*1.4);b.s.visible=a>0;if(!a)continue;b.a+=azar(-3,3)*dt;b.x+=Math.cos(b.a)*26*dt;b.y+=Math.sin(b.a)*16*dt+Math.sin(t*7+b.f)*.3;if(b.x<90||b.x>670||b.y<330||b.y>820)b.a=Math.atan2(560-b.y,380-b.x);b.s.position.set(b.x,b.y);b.s.alpha=a;b.s.tint=[0xffffff,0xffd070,0xffa0d0][b.col];b.s.texture=nitida(MARI[(t*9+b.f|0)%2])}
@@ -179,8 +182,8 @@ function paso(dt){t+=dt;hilos.clear();
  for(const a of animales)pasoAnimal(a,dt);for(const c in nidos)for(const p of nidos[c].l){p.t+=dt;const e=p.t<.35&&!q?1+Math.sin(p.t/.35*3.14)*.25-(1-p.t/.35)*.6:1;p.s.scale.set(2-e,e);if(pideLuz===4)p.sp.tint=tinte(p.X,p.Y)}
  pasoFurgo(dt);for(const n in avisos){const a=avisos[n];a.y=a.y0-Math.abs(Math.sin(t*3))*5;a.visible=!(n==='furgo'&&viaje)}
  if(rombos)rombos.alpha=.55+.45*Math.sin(t*5);if(visita){const v=visita;v.salto+=dt;v.feliz-=dt;v.s.texture=v.T[v.feliz>0?3:Math.sin(t*.9)>.985?2:Math.sin(t*2.2+1)>0?0:1];v.s.y=4-(v.salto<.4?Math.sin(v.salto/.4*3.14)*16:0);v.s.tint=tinte(v.X,v.Y)}
- pasoGato(dt);const[gx,gy]=aPant(gato.c.x,gato.c.y-84);J.globo(gx,gy);if(pato){pato.position.set(M.estanque[0]+Math.sin(t*.5)*30,M.estanque[1]+Math.sin(t*2)*1.5);pato.scale.x=Math.cos(t*.5)>0?ESC:-ESC;pato.tint=tinte(pato.x,pato.y)}}
-let rombos=null,ir=null,pato=null,agua,apaga=0,fr=0;
+ pasoGato(dt);const[gx,gy]=aPant(gato.c.x,gato.c.y-84);J.globo(gx,gy);if(pato){pato.position.set(M.estanque[0]+Math.sin(t*.5)*30,M.estanque[1]+(NIEVE?0:Math.sin(t*2)*1.5));pato.scale.x=Math.cos(t*.5)>0?ESC:-ESC;pato.tint=tinte(pato.x,pato.y)}}
+let cae=[],rombos=null,ir=null,pato=null,agua,apaga=0,fr=0;
 
 /* ---- el dedo: sobre algo maduro cosecha; en cualquier otro sitio, mueve el mapa ---- */
 const dedos=new Map();let modo='',ult=[0,0],ini=[0,0],hora=0,pin=0,movido=0;
@@ -202,15 +205,15 @@ const toca=(x,y)=>{const[X,Y]=aMapa(x,y);
  if(visita&&Math.abs(X-visita.X)<32&&Y<visita.Y+8&&Y>visita.Y-90){visita.salto=0;return J.cosa('visita')}
  for(const a of animales)if(Math.abs(X-a.X)<17&&Y<a.Y+6&&Y>a.Y-30){a.salto=0;corazon(a.X,a.Y-26);return J.animal(a.k)}
  const i=enHuerto(X,Y,.05);if(i>=0&&!tapado(X,Y,huertos[i]))return i<J.S.huertos.length?J.huerto(i):J.solar(i);
- if(((X-M.estanque[0])/60)**2+((Y-M.estanque[1])/42)**2<1){for(let k=0;k<10;k++)chispas(X,Y,[0xb8f4fa,0xffffff],1);return J.cosa('estanque')}
+ if(((X-M.estanque[0])/60)**2+((Y-M.estanque[1])/42)**2<1){for(let k=0;k<(NIEVE?3:10);k++)chispas(X,Y,[0xb8f4fa,0xffffff],1);return J.cosa('estanque')}
  for(const p of[...orden].reverse())if(p.n&&p.c.visible&&dentro(p,X,Y)){const n=p.n.replace(/\d$/,'');if(n==='guir'||n==='furgo'&&viaje)continue;bota(p.n);if(n==='arbol')hojas(p);if(n==='farol')apaga=.5;return J.cosa(n,p.n)}
- const[wx,wz]=inv(X,Y);chispas(X,Y,[0x8fd86a,0x54b45a],4);ve(wx,wz,0)};
+ const[wx,wz]=inv(X,Y);chispas(X,Y,{primavera:[0x8fd86a,0xffc4dc],verano:[0xd4d266,0x7cae4c],otono:[0xe8602c,0xffb04a],invierno:[0xffffff,0xd0dcf8]}[TEM],4);ve(wx,wz,0)};
 const dentro=(p,X,Y)=>{const f=['farol','venta'].includes(p.n.replace(/\d$/,''))?6:-6;return X>p.x-f&&X<p.x+p.w+f&&Y>p.y-f&&Y<p.y+p.h+f};
 const tapado=(X,Y,h)=>orden.slice(orden.indexOf(h)+1).some(p=>p.n&&p.c.visible&&!/guir|farol|venta/.test(p.n)&&dentro(p,X,Y));
-const hojas=p=>{const X=p.x+p.w/2,Y=p.y+p.h*.35;for(let i=0;i<9;i++){const s=pon(PIXI.Texture.WHITE,0,0,4,3,polvo,{c:1});s.tint=[0x54b45a,0x7cc860,0x24784e][i%3];parti.push({s,x:X+azar(-28,28),y:Y+azar(-16,16),vx:azar(-14,14),vy:azar(6,22),g:30,t:0,d:azar(.8,1.4)})}
- if(p.n!=='arbol1'&&++fr%3===0){const s=new PIXI.Graphics().circle(0,0,5).fill(0xff8a3a).stroke({width:1.5,color:0x0b0722});s.position.set(X,Y);polvo.addChild(s);parti.push({s,x:X+azar(-16,16),y:Y,vx:azar(-26,26),vy:0,g:420,t:0,d:2.2,suelo:p.y+p.h-3})}};
+const hojas=p=>{const X=p.x+p.w/2,Y=p.y+p.h*.35;for(let i=0;i<9;i++){const s=pon(PIXI.Texture.WHITE,0,0,4,3,polvo,{c:1});s.tint=(p.n==='arbol1'?[0x3a9e58,NIEVE?0xffffff:0x5aa650]:{primavera:[0xf08cb4,0xffc4dc],verano:[0x54b45a,0x7cc860],otono:[0xe07030,0xffb04a],invierno:[0xffffff,0xd0dcf8]}[TEM])[i%2];parti.push({s,x:X+azar(-28,28),y:Y+azar(-16,16),vx:azar(-14,14),vy:azar(6,22),g:30,t:0,d:azar(.8,1.4)})}
+ if(TEM==='verano'&&p.n!=='arbol1'&&++fr%3===0){const s=new PIXI.Graphics().circle(0,0,5).fill(0xff8a3a).stroke({width:1.5,color:0x0b0722});s.position.set(X,Y);polvo.addChild(s);parti.push({s,x:X+azar(-16,16),y:Y,vx:azar(-26,26),vy:0,g:420,t:0,d:2.2,suelo:p.y+p.h-3})}};
 
-return{montar,pr,pintaHuerto,acude,corazon,horaLuz,sol,
+return{montar,TEM,pr,pintaHuerto,acude,corazon,horaLuz,sol,
  empieza(){viva=true;app.resize();encuadra();app.start()},para(){viva=false;app?.stop()},
  siembra(i){pintaHuerto(i,'sale');const h=huertos[i];chispas(h.X,h.Y-6,[0x80483c,0x9a6048],10);acude(i)},
  // Huerto bajo un punto de la pantalla, o -1
